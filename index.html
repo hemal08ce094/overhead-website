@@ -121,6 +121,16 @@
   .photo { position:relative; isolation:isolate; }
   .photo::before { content:""; position:absolute; inset:0; z-index:-1; background:var(--ph) center/cover no-repeat; opacity:.38; -webkit-mask-image:linear-gradient(transparent, #000 22%, #000 78%, transparent); mask-image:linear-gradient(transparent, #000 22%, #000 78%, transparent); }
   .photo::after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg, rgba(2,3,11,.85), rgba(2,3,11,.35) 60%, rgba(2,3,11,.7)); }
+  /* transits and spotting */
+  .tri { display:grid; grid-template-columns:1.2fr 250px 1.2fr; gap:28px; align-items:center; }
+  .ph { margin:0; } .tri .ph:last-child img { object-position:0 50%; } .ph img { width:100%; height:auto; aspect-ratio:1/1.05; object-fit:cover; border-radius:22px; border:1px solid var(--line); box-shadow:0 24px 70px rgba(0,0,0,.5); }
+  .ph figcaption { margin-top:10px; font-size:12px; color:var(--dim); } .ph figcaption a { color:inherit; }
+  .tri .phone { width:100%; margin:0; }
+  .spotstack { position:relative; padding-bottom:0; padding-left:0; }
+  .spotstack .ph img { aspect-ratio:3/2; }
+  .spotstack .ph figcaption { text-align:right; }
+  .spotstack .phone { position:absolute; left:0; bottom:0; width:210px; margin:0; }
+  @media (max-width:860px) { .tri { grid-template-columns:1fr; } .tri .phone { width:min(100%,280px); margin-inline:auto; order:-1; } .spotstack { padding:0; } .spotstack .phone { position:relative; margin:-60px auto 0; } }
   section { padding:90px 0; }
   .head { margin-bottom:46px; }
 
@@ -210,31 +220,36 @@
 </section>
 <noscript><style>.sg-track{height:auto}.sg-stage{position:relative;min-height:100svh}.sg-ch,.sg-dock{display:none}</style></noscript>
 
-<section class="photo" style="--ph:url(img/bg-milkyway.jpg)">
+<section class="photo" style="--ph:url(img/bg-milkyway.jpg)" id="transits">
   <div class="wrap">
     <div class="head">
-      <span class="kicker">What you get</span>
-      <h2 style="margin-top:12px;max-width:16ch">One sky, with every light named.</h2>
+      <span class="kicker">Get notified</span>
+      <h2 style="margin-top:12px;max-width:18ch">Know before a plane crosses the Moon or the Sun.</h2>
+      <p class="lead">Overhead works out, from exactly where you stand, when a plane will cross the face of the Moon or the Sun. It warns you, counts you down, and hands you the shutter.</p>
     </div>
-    <div class="grid">
-      <article class="card big">
-        <div>
-          <span class="kicker">Point and know</span>
-          <h3>Meteor or A380?</h3>
-          <p>Every "was that one?!" gets an answer. Planes, planets, stars and the ISS share one sky. Tap any light and know what it is, who flies it and where it's going.</p>
-        </div>
-        <div class="phone"><img src="img/events.jpg" alt="A banner reading 'OMS838 crosses the Moon, look SE, 42 degrees up' with a sky events list below" width="720" height="1565" loading="lazy"></div>
-      </article>
-      <article class="card">
-        <span class="kicker">Transits</span>
-        <h3>Catch a plane crossing the Moon</h3>
-        <p>Overhead works out when a plane will cross the face of the Moon or Sun from exactly where you stand, counts you down, and hands you the shutter.</p>
-      </article>
-      <article class="card">
-        <span class="kicker">Sky journal</span>
-        <h3>A log you earn</h3>
-        <p>Every flight you spot builds your tier. Medals are earned by looking up, never bought.</p>
-      </article>
+    <div class="tri">
+      <figure class="ph"><img src="img/photo-plane-moon.jpg" alt="An airliner in silhouette crossing the face of the full Moon" width="1920" height="1391" loading="lazy"><figcaption>A plane crossing the Moon. Photo: Anthony's astro, <a href="https://commons.wikimedia.org/wiki/File:Moon_plane.jpg">CC BY-SA 4.0</a></figcaption></figure>
+      <div class="phone"><img src="img/events.jpg" alt="Overhead's alert banner reading 'OMS838 crosses the Moon, look SE, 42 degrees up' with a 2:12 countdown" width="1100" height="2390" loading="lazy"></div>
+      <figure class="ph"><img src="img/photo-plane-sun.jpg" alt="An airliner with a contrail crossing the face of the Sun, with sunspots visible" width="1079" height="1079" loading="lazy"><figcaption>A plane crossing the Sun. Photo: Astroclubkosova, <a href="https://commons.wikimedia.org/wiki/File:Solar_transit_with_airplane_and_sunspots_%E2%80%93_Prishtina_Observatory.jpg">CC BY-SA 4.0</a></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="spotting">
+  <div class="wrap split">
+    <div class="copy">
+      <span class="kicker">Plane spotting</span>
+      <h2 style="margin-top:12px">Know which plane it is.</h2>
+      <p class="lead">See a plane and tap it. Overhead shows the airline, the aircraft type, where it came from and where it is going, and the photo of the exact airframe.</p>
+      <ul class="facts">
+        <li><b>From and to</b> on the same card, with honest data: when a flight is visibly landing somewhere other than its filed route, Overhead says so.</li>
+        <li><b>Follow one flight</b> with a find-it arrow, in the Dynamic Island and on your Lock Screen.</li>
+        <li><b>Sky sounds</b>: every nearby plane becomes a 3D engine hum. Point at the sound.</li>
+      </ul>
+    </div>
+    <div class="spotstack">
+      <figure class="ph wide"><img src="img/photo-plane-spotting.jpg" alt="A jet flying toward the camera against an orange and grey sunset sky, with a straight contrail beside it" width="1920" height="1285" loading="lazy"><figcaption>Plane spotting at dusk. Photo: Bill Abbott, <a href="https://commons.wikimedia.org/wiki/File:Boeing_737,_Cleared_for_Saturn_II_-_a_bit_below_the_trail..._(7256185828).jpg">CC BY-SA 2.0</a></figcaption></figure>
+      <!--DETAIL-PHONE <div class="phone"><img src="img/plane-detail.jpg" alt="Overhead's plane card: airline, aircraft type, route from origin to destination, altitude and speed" width="1100" height="2390" loading="lazy"></div> DETAIL-PHONE-->
     </div>
   </div>
 </section>
@@ -252,17 +267,6 @@
       </ul>
     </div>
     <div class="shot"><img src="img/home.jpg" alt="Home screen: 60 aircraft overhead on a radar, ISS rises in 197 minutes, and tonight's sky forecast scored 70" width="720" height="1568" loading="lazy"></div>
-  </div>
-</section>
-
-<section>
-  <div class="wrap split">
-    <div class="shot"><img src="img/iss-transit-sun.jpg" alt="The International Space Station in silhouette, a tiny dark shape crossing the face of the partly eclipsed Sun" width="1400" height="1400" loading="lazy" style="height:auto;max-height:none;aspect-ratio:1;border-radius:50%;object-fit:cover"><p class="credit" style="text-align:center;margin-top:14px">The ISS crossing the Sun, 12 August 2026. Photo: NASA/Joel Kowsky.</p></div>
-    <div class="copy">
-      <span class="kicker">Catch a transit</span>
-      <h2 style="margin-top:12px">The shot everyone misses.</h2>
-      <p class="lead">A plane or the Space Station can cross the Sun or Moon in about a second. Overhead works out where you need to stand and when, counts you down, and hands you the shutter.</p>
-    </div>
   </div>
 </section>
 
@@ -296,7 +300,7 @@
     </a>
     <div class="links"><a href="privacy.html">Privacy</a><a href="mailto:hemalmodi3@gmail.com">Contact</a></div>
     <p class="tag">Made for people who look up.</p>
-    <p class="tag" style="font-size:12px;opacity:.8">Sky photographs from NASA (public domain): ISS crew photographs and the ISS transit by Joel Kowsky. NASA does not endorse this site or the app.</p>
+    <p class="tag" style="font-size:12px;opacity:.8">Sky backdrops: NASA (public domain), ISS crew photographs. Plane photographs from Wikimedia Commons: Anthony's astro and Astroclubkosova (CC BY-SA 4.0), Bill Abbott (CC BY-SA 2.0). NASA does not endorse this site or the app.</p>
   </div>
 </footer>
 

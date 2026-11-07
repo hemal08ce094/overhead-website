@@ -2,7 +2,7 @@
 // cells; every particle owns one cell per scene, springs toward it, and can be
 // blown about by the pointer. Port of the Signal & Soil engine, plain JS.
 
-const GLYPHS = ['.', '-', ':', '+', '=', '#', '#', '%', '/', '\\', '*', '<', '>', '0', '1', '?'];
+const GLYPHS = new Array(16).fill(0);   // tile slots, drawn in makeAtlas()
 const RAMP = [0, 1, 3, 4, 5, 5, 6];
 const SCRAMBLE = [7, 8, 9, 10, 11, 12, 13, 14, 15];
 const INK = '#f4ead2';
@@ -51,11 +51,24 @@ export class GlyphField {
     a.clearRect(0, 0, this.atlas.width, T);
     a.font = `500 ${fs}px "IBM Plex Mono", ui-monospace, monospace`;
     a.textAlign = 'center'; a.textBaseline = 'middle'; a.fillStyle = INK;
-    GLYPHS.forEach((g, i) => {
-      a.shadowColor = 'rgba(255, 236, 200, 0.75)'; a.shadowBlur = fs * 0.45;
-      a.fillText(g, i * T + T / 2, T / 2);
-      a.shadowBlur = 0; a.fillText(g, i * T + T / 2, T / 2);
-    });
+    // Tiles run dim to bright: a dot, a contrail dash, a spark, then small to full planes.
+    // Tiles 7 to 15 are planes on other headings; they flicker in while glyphs move fast.
+    const plane = (i, size, rot) => {
+      const cx = i * T + T / 2, cy = T / 2, u = fs * 1.15 * size;
+      const right = [[0, -.5], [.055, -.4], [.065, -.12], [.5, .14], [.5, .22], [.065, .09], [.06, .33], [.2, .43], [.2, .5], [0, .45]];
+      const pts = right.concat(right.slice(1, -1).reverse().map(([x, y]) => [-x, y]));
+      const path = () => { a.save(); a.translate(cx, cy); a.rotate(rot); a.beginPath(); pts.forEach(([x, y], k) => k ? a.lineTo(x * u, y * u) : a.moveTo(x * u, y * u)); a.closePath(); a.fill(); a.restore(); };
+      a.shadowColor = 'rgba(255, 236, 200, 0.75)'; a.shadowBlur = fs * 0.45; path();
+      a.shadowBlur = 0; path();
+    };
+    const mark = (i, fn) => { const cx = i * T + T / 2, cy = T / 2; a.shadowColor = 'rgba(255, 236, 200, 0.75)'; a.shadowBlur = fs * 0.45; fn(cx, cy); a.shadowBlur = 0; fn(cx, cy); };
+    mark(0, (x, y) => { a.beginPath(); a.arc(x, y, fs * 0.09, 0, 7); a.fill(); });
+    mark(1, (x, y) => a.fillRect(x - fs * 0.32, y - fs * 0.04, fs * 0.64, fs * 0.08));
+    mark(2, (x, y) => { a.beginPath(); a.arc(x - fs * 0.2, y, fs * 0.08, 0, 7); a.arc(x + fs * 0.2, y, fs * 0.08, 0, 7); a.fill(); });
+    mark(3, (x, y) => { a.fillRect(x - fs * 0.3, y - fs * 0.035, fs * 0.6, fs * 0.07); a.fillRect(x - fs * 0.035, y - fs * 0.3, fs * 0.07, fs * 0.6); });
+    const heading = Math.PI / 4;
+    plane(4, 0.55, heading); plane(5, 0.8, heading); plane(6, 1.0, heading);
+    for (let i = 7; i < GLYPHS.length; i++) plane(i, 0.8, ((i - 7) / 9) * Math.PI * 2);
   }
 
   src(s) { return typeof s.source === 'function' ? s.source(this.mobile) : s.source; }
