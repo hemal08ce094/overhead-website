@@ -69,9 +69,6 @@ function paintBackgrounds() {
   const grad = (x, stops) => { const g = x.createLinearGradient(0, 0, 0, H); stops.forEach(([o, col]) => g.addColorStop(o, col)); x.fillStyle = g; x.fillRect(0, 0, W, H); };
   const stars = (x, n, amp) => { for (let i = 0; i < n; i++) { x.globalAlpha = amp * (0.2 + rnd() * 0.8); x.fillStyle = '#fff'; x.beginPath(); x.arc(rnd() * W, rnd() * H * 0.9, rnd() < 0.9 ? 0.6 : 1.2, 0, 7); x.fill(); } x.globalAlpha = 1; };
   const glow = (x, cx, cy, r, col) => { const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); };
-  mk('#bgField', (x) => { grad(x, [[0, '#0b1233'], [.45, '#27336b'], [.78, '#a0596a'], [1, '#e8a458']]); glow(x, W * .3, H * 1.02, 700, 'rgba(255,196,110,.55)'); stars(x, 60, .4); });
-  mk('#bgMeadow', (x) => { grad(x, [[0, '#070c26'], [.55, '#18295c'], [1, '#42507f']]); glow(x, W * .75, H * .95, 600, 'rgba(120,140,220,.25)'); stars(x, 220, .6); });
-  mk('#bgWblur', (x) => { grad(x, [[0, '#03040f'], [1, '#0a1230']]); x.save(); x.translate(W / 2, H / 2); x.rotate(-.5); const m = x.createLinearGradient(0, -170, 0, 170); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(.5, 'rgba(150,170,255,.22)'); m.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = m; x.fillRect(-W, -170, W * 2, 340); x.restore(); stars(x, 520, .85); });
   mk('#bgWindow', (x) => { grad(x, [[0, '#02030b'], [1, '#050816']]); glow(x, W * .82, H * .3, 520, 'rgba(240,178,74,.20)'); glow(x, W * .82, H * .3, 220, 'rgba(255,244,214,.18)'); stars(x, 700, .9); });
 }
 paintBackgrounds();

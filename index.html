@@ -68,7 +68,8 @@
   .sg-bg { position:absolute; inset:-2%; z-index:0; will-change:transform; }
   .sg-bg__in { position:absolute; inset:0; }
   .sg-bg__img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; opacity:0; }
-  #bgField { opacity:1; }
+  #bgField { opacity:1; object-position:50% 20%; filter:brightness(.78) saturate(1.05); }
+  #bgMeadow { filter:brightness(.62) saturate(1.05); } #bgWblur { filter:brightness(.6) saturate(1.05); object-position:50% 40%; }
   .sg-shade { position:absolute; inset:0; z-index:1; pointer-events:none; background:radial-gradient(120% 100% at 50% 50%, rgba(2,3,11,.05), rgba(2,3,11,.6)), linear-gradient(180deg, rgba(2,3,11,.4), transparent 30%, transparent 70%, rgba(2,3,11,.5)); }
   .sg-glyphs { position:absolute; inset:0; z-index:2; width:100%; height:100%; display:block; pointer-events:none; }
   .sg-grain { position:absolute; inset:0; z-index:3; pointer-events:none; opacity:.5; mix-blend-mode:overlay; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .85 0 0 0 .4 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
@@ -86,7 +87,7 @@
   .sg-head .li { display:inline-block; } .sg-head em { font-style:italic; color:var(--gold); }
   .sg-sub { left:clamp(16px,3vw,44px); bottom:clamp(96px,12vh,130px); width:min(340px,30vw); pointer-events:none; }
   .sg-sub__in { margin:0; font-size:14px; line-height:1.5; color:var(--dim); }
-  .sg-ch { left:clamp(16px,3vw,44px); bottom:clamp(120px,16vh,170px); margin:0; font:500 10.5px/1.4 var(--mono); letter-spacing:.16em; text-transform:uppercase; color:var(--dim); pointer-events:none; max-width:46ch; }
+  .sg-ch { left:clamp(16px,3vw,44px); bottom:clamp(190px,26vh,250px); margin:0; font:500 10.5px/1.4 var(--mono); letter-spacing:.16em; text-transform:uppercase; color:var(--dim); pointer-events:none; max-width:46ch; }
   .sg-ch::before { content:''; display:inline-block; width:8px; height:8px; margin-right:10px; background:var(--gold); }
   .sg-ch--2, .sg-ch--3 { opacity:0; }
   .sg-dock { left:clamp(16px,3vw,44px); bottom:clamp(24px,3.2vw,44px); }
@@ -116,6 +117,10 @@
   }
   @media (min-width:700px) and (max-width:1000px) { .sg-sub { display:none; } }
 
+  /* photographic backdrops that fade into the page */
+  .photo { position:relative; isolation:isolate; }
+  .photo::before { content:""; position:absolute; inset:0; z-index:-1; background:var(--ph) center/cover no-repeat; opacity:.38; -webkit-mask-image:linear-gradient(transparent, #000 22%, #000 78%, transparent); mask-image:linear-gradient(transparent, #000 22%, #000 78%, transparent); }
+  .photo::after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg, rgba(2,3,11,.85), rgba(2,3,11,.35) 60%, rgba(2,3,11,.7)); }
   section { padding:90px 0; }
   .head { margin-bottom:46px; }
 
@@ -168,7 +173,7 @@
 <section class="sg-track" id="sgTrack" aria-label="Overhead: planes and the Moon, typed in glyphs, then the name">
   <div class="sg-stage" id="sgStage">
     <div class="sg-bg" aria-hidden="true"><div class="sg-bg__in">
-      <canvas class="sg-bg__img" id="bgField"></canvas><canvas class="sg-bg__img" id="bgMeadow"></canvas><canvas class="sg-bg__img" id="bgWblur"></canvas><canvas class="sg-bg__img" id="bgWindow"></canvas>
+      <img class="sg-bg__img" id="bgField" src="img/bg-dusk.jpg" alt="" fetchpriority="high"><img class="sg-bg__img" id="bgMeadow" src="img/bg-moonglow.jpg" alt=""><img class="sg-bg__img" id="bgWblur" src="img/bg-milkyway.jpg" alt=""><canvas class="sg-bg__img" id="bgWindow"></canvas>
     </div></div>
     <div class="sg-shade" aria-hidden="true"></div>
     <canvas class="sg-glyphs" id="sgGlyphs" role="img" aria-label="An airliner seen from below, then the Moon, then the word Overhead, each typed out of glowing text characters"></canvas>
@@ -205,7 +210,7 @@
 </section>
 <noscript><style>.sg-track{height:auto}.sg-stage{position:relative;min-height:100svh}.sg-ch,.sg-dock{display:none}</style></noscript>
 
-<section>
+<section class="photo" style="--ph:url(img/bg-milkyway.jpg)">
   <div class="wrap">
     <div class="head">
       <span class="kicker">What you get</span>
@@ -251,6 +256,17 @@
 </section>
 
 <section>
+  <div class="wrap split">
+    <div class="shot"><img src="img/iss-transit-sun.jpg" alt="The International Space Station in silhouette, a tiny dark shape crossing the face of the partly eclipsed Sun" width="1400" height="1400" loading="lazy" style="height:auto;max-height:none;aspect-ratio:1;border-radius:50%;object-fit:cover"><p class="credit" style="text-align:center;margin-top:14px">The ISS crossing the Sun, 12 August 2026. Photo: NASA/Joel Kowsky.</p></div>
+    <div class="copy">
+      <span class="kicker">Catch a transit</span>
+      <h2 style="margin-top:12px">The shot everyone misses.</h2>
+      <p class="lead">A plane or the Space Station can cross the Sun or Moon in about a second. Overhead works out where you need to stand and when, counts you down, and hands you the shutter.</p>
+    </div>
+  </div>
+</section>
+
+<section class="photo" style="--ph:url(img/bg-moonglow.jpg)">
   <div class="wrap split rev">
     <div class="copy">
       <span class="kicker">Spotter rank</span>
@@ -280,6 +296,7 @@
     </a>
     <div class="links"><a href="privacy.html">Privacy</a><a href="mailto:hemalmodi3@gmail.com">Contact</a></div>
     <p class="tag">Made for people who look up.</p>
+    <p class="tag" style="font-size:12px;opacity:.8">Sky photographs from NASA (public domain): ISS crew photographs and the ISS transit by Joel Kowsky. NASA does not endorse this site or the app.</p>
   </div>
 </footer>
 
