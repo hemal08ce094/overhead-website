@@ -1,64 +1,26 @@
-import { GlyphField } from './glyph-field.js';
-
 const $ = (s, r = document) => r.querySelector(s);
-const track = $('#sgTrack'), stage = $('#sgStage'), canvas = $('#sgGlyphs'), countEl = $('#sgCount');
+const track = $('#sgTrack'), stage = $('#sgStage');
 const root = $('.sg-root');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const isTouch = matchMedia('(pointer: coarse)').matches;
 const forced = new URLSearchParams(location.search).get('p');
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const seg = (a, b, p) => clamp01((p - a) / (b - a));          // linear 0..1 between a and b
 const smooth = (a, b, v) => { const t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); };
-const chapterOf = (p) => smooth(0.12, 0.3, p) + smooth(0.42, 0.6, p);
-const releaseOf = (p) => smooth(0.7, 0.9, p);
-const STOPS = [0, 0.36, 0.64, 1];
+// Story: I the plane question (0 to .3), II the Moon (.3 to .6), II the Sun (.55 to .85), then the finale.
+const chapterOf = () => 0;
+const releaseOf = () => 0;
+const STOPS = [0, 0.2, 0.45, 0.72, 1];
 
-/* ---------- sources, drawn white on black so they sample like photographs ---------- */
-function planeSource() {
-  const S = 800, c = document.createElement('canvas'); c.width = c.height = S;
-  const x = c.getContext('2d');
-  x.fillStyle = '#000'; x.fillRect(0, 0, S, S);
-  x.translate(S / 2, S / 2); x.rotate(-0.42); x.translate(-S / 2, -S / 2);   // heading up and to the right
-  const poly = (pts, fill) => { x.fillStyle = fill; x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); x.fill(); };
-  const mirror = (pts) => pts.map(([a, b]) => [S - a, b]);
-  const wing = [[372, 300], [30, 505], [30, 545], [372, 430]];
-  const tail = [[372, 628], [225, 722], [225, 748], [372, 694]];
-  poly(wing, '#cfcfcf'); poly(mirror(wing), '#cfcfcf');
-  poly(tail, '#cfcfcf'); poly(mirror(tail), '#cfcfcf');
-  x.fillStyle = '#fff';
-  [[215, 447], [118, 497]].forEach(([a, b]) => { x.beginPath(); x.ellipse(a, b, 17, 46, -0.08, 0, 7); x.fill(); x.beginPath(); x.ellipse(S - a, b, 17, 46, 0.08, 0, 7); x.fill(); });
-  x.beginPath(); x.roundRect(369, 50, 62, 700, 31); x.fill();               // fuselage
-  x.fillStyle = '#555'; x.beginPath(); x.roundRect(385, 92, 30, 26, 10); x.fill();   // cockpit
-  return c;
-}
-function moonSource() {
-  const S = 800, c = document.createElement('canvas'); c.width = c.height = S;
-  const x = c.getContext('2d');
-  x.fillStyle = '#000'; x.fillRect(0, 0, S, S);
-  const g = x.createRadialGradient(S / 2 - 40, S / 2 - 40, 60, S / 2, S / 2, 380);
-  g.addColorStop(0, '#fff'); g.addColorStop(0.75, '#e6e6e6'); g.addColorStop(1, '#8a8a8a');
-  x.fillStyle = g; x.beginPath(); x.arc(S / 2, S / 2, 380, 0, 7); x.fill();
-  x.save(); x.beginPath(); x.arc(S / 2, S / 2, 380, 0, 7); x.clip();
-  x.fillStyle = 'rgba(0,0,0,.42)';                                           // maria: the dark seas
-  [[300, 300, 110, 90], [420, 250, 70, 60], [470, 400, 90, 110], [330, 480, 80, 60], [560, 330, 50, 70]]
-    .forEach(([a, b, rx, ry]) => { x.beginPath(); x.ellipse(a, b, rx, ry, 0.5, 0, 7); x.fill(); });
-  x.fillStyle = 'rgba(0,0,0,.28)';
-  [[560, 520, 34], [250, 560, 26], [610, 250, 22], [420, 600, 20]].forEach(([a, b, r]) => { x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); });
-  x.restore();
-  return c;
-}
-function wordmark(lines) {
-  const fs = 260, c = document.createElement('canvas'), m = c.getContext('2d');
-  m.font = `italic 400 ${fs}px "Instrument Serif", serif`;
-  const tw = Math.ceil(Math.max(...lines.map((l) => m.measureText(l).width))), lh = fs * 0.92;
-  c.width = tw + 40; c.height = Math.round(lh * lines.length + fs * 0.2);
-  const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height);
-  x.fillStyle = '#fff'; x.font = `italic 400 ${fs}px "Instrument Serif", serif`;
-  x.textBaseline = 'middle'; x.textAlign = 'center';
-  x.strokeStyle = '#fff'; x.lineWidth = 9; x.lineJoin = 'round';
-  lines.forEach((l, i) => { x.strokeText(l, c.width / 2, fs * 0.1 + lh * (i + 0.55)); x.fillText(l, c.width / 2, fs * 0.1 + lh * (i + 0.55)); });
-  return c;
+// Where the Moon, the Sun and the photographed plane sit inside each photo, in photo pixels.
+const MOON = { cx: 990, cy: 662, r: 582, px: 880, py: 690, w: 1920, h: 1391, span: 565 };
+const SUN = { cx: 273, cy: 698, r: 300, px: 452, py: 692, w: 1079, h: 1079, span: 75 };
+function geo(w, h, m) {
+  const D = m ? Math.min(w * 0.96, h * 0.46) : Math.min(h * 0.94, w * 0.52);
+  const mk = (P, cx, cy) => { const k = D / (2 * P.r); return { P, cx, cy, D, k, x: cx + (P.px - P.cx) * k, y: cy + (P.py - P.cy) * k }; };
+  const moon = mk(MOON, m ? w * 0.5 : w * 0.68, h * (m ? 0.34 : 0.5));
+  const sun = mk(SUN, m ? w * 0.5 : w * 0.68, h * (m ? 0.34 : 0.5));
+  return { moon, sun };
 }
 
 /* ---------- backgrounds: dusk, blue hour, night, deep night (drawn once, no files) ---------- */
@@ -69,70 +31,88 @@ function paintBackgrounds() {
   const grad = (x, stops) => { const g = x.createLinearGradient(0, 0, 0, H); stops.forEach(([o, col]) => g.addColorStop(o, col)); x.fillStyle = g; x.fillRect(0, 0, W, H); };
   const stars = (x, n, amp) => { for (let i = 0; i < n; i++) { x.globalAlpha = amp * (0.2 + rnd() * 0.8); x.fillStyle = '#fff'; x.beginPath(); x.arc(rnd() * W, rnd() * H * 0.9, rnd() < 0.9 ? 0.6 : 1.2, 0, 7); x.fill(); } x.globalAlpha = 1; };
   const glow = (x, cx, cy, r, col) => { const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); };
-  mk('#bgWindow', (x) => { grad(x, [[0, '#02030b'], [1, '#050816']]); glow(x, W * .82, H * .3, 520, 'rgba(240,178,74,.20)'); glow(x, W * .82, H * .3, 220, 'rgba(255,244,214,.18)'); stars(x, 700, .9); });
+  mk('#bgWindow', (x) => { grad(x, [[0, '#02030b'], [1, '#050816']]); stars(x, 900, .9); });
 }
 paintBackgrounds();
 
-/* ---------- field ---------- */
+/* ---------- hero plane: flies in, the AR reticle locks on, then it idles ---------- */
 const state = (s) => root.dataset.state = s;
-let field = null, progress = 0;
-const asideEl = $('#sgAside');
-asideEl.textContent = isTouch
-  ? 'The sky is full of named things. Drag through the glyphs to scatter them; tap to send a pulse.'
-  : 'The sky is full of named things. Move through the glyphs to scatter them; click to send a pulse.';
-
-Promise.all([
-  document.fonts.load('italic 100px "Instrument Serif"').catch(() => null),
-  document.fonts.load('500 12px "IBM Plex Mono"').catch(() => null),
-]).then(() => {
-  const plane = planeSource(), moon = moonSource();
-  const wDesk = wordmark(['Overhead']), wMob = wordmark(['Over', 'head']);
-  field = new GlyphField(canvas, [
-    { source: plane, threshold: 0.2, rect: (w, h, m) => { const hh = m ? Math.min(h * 0.6, w * 0.98) : h * 0.84; return { cx: m ? w * 0.5 : w * 0.66, cy: h * (m ? 0.55 : 0.54), w: hh, h: hh }; } },
-    { source: moon, threshold: 0.2, rect: (w, h, m) => { const hh = m ? Math.min(h * 0.58, w * 0.94) : h * 0.78; return { cx: m ? w * 0.5 : w * 0.65, cy: h * (m ? 0.55 : 0.53), w: hh, h: hh }; } },
-    { source: (m) => (m ? wMob : wDesk), threshold: 0.45, rect: (w, h, m) => m ? { cx: w * 0.5, cy: h * 0.5, w: w * 0.94, h: h * 0.5 } : { cx: w * 0.5, cy: h * 0.47, w: w * 0.86, h: h * 0.6 } },
-  ]);
-  field.reduced = reduced;
-  field.onCount = (n) => { countEl.textContent = n.toLocaleString('en-US').padStart(5, '0'); };
-  field.resize(stage.clientWidth, stage.clientHeight);
-  field.setStory(chapterOf(progress), releaseOf(progress));
-  if (forced !== null) { const fp = clamp01(+forced); field.setStory(chapterOf(fp), releaseOf(fp)); for (let i = 0; i < 240; i++) field.step(1 / 60); }   // review captures: let the spring settle
-  state('ready'); $('#sgPulse').disabled = false;
-
-  let rw = stage.clientWidth;
-  new ResizeObserver(() => {
-    if (Math.abs(stage.clientWidth - rw) < 2 && field.mobile) return;   // the phone URL bar, not a real resize
-    rw = stage.clientWidth; field.resize(stage.clientWidth, stage.clientHeight);
-  }).observe(stage);
-
-  let inView = true, last = performance.now();
+let progress = 0;
+const hp = $('#hp'), hpPlane = $('.hp__plane');
+const easeOut = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+let hpW = 0, hpH = 0, enterAt = performance.now() + 250, locked = false;
+function layoutHero() {
+  const w = stage.clientWidth, h = stage.clientHeight, m = w < 700;
+  hpW = m ? w * 0.82 : Math.min(w * 0.4, h * 0.72); hpH = hpW * 694 / 1596;
+  const cx = m ? w * 0.5 : w * 0.7, cy = m ? h * 0.35 : h * 0.47;
+  hp.style.width = hpW + 'px'; hp.style.left = (cx - hpW / 2) + 'px'; hp.style.top = (cy - hpH / 2) + 'px';
+}
+function heroFrame(t) {
+  const w = stage.clientWidth, still = reduced || forced !== null;
+  const enter = still ? 1 : easeOut((t - enterAt) / 2600);
+  if (enter > 0.94 && !locked) { locked = true; hp.classList.add('locked'); if (still) hp.classList.add('still'); }
+  const sec = t / 1000, approach = 1 + 0.22 * seg(0.04, 0.24, progress), exit = smooth(0.24, 0.3, progress);
+  const dx = (1 - enter) * w * 0.6 - exit * w * 0.95 + (still ? 0 : Math.sin(sec * 0.35) * w * 0.012);
+  const dy = (1 - enter) * -hpH * 0.5 + (still ? 0 : Math.sin(sec * 0.8) * 7);
+  hp.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${(0.7 + 0.3 * enter) * approach})`;
+  hp.style.opacity = 1 - seg(0.26, 0.3, progress);
+  hpPlane.style.transform = still ? '' : `rotate(${Math.sin(sec * 0.6) * 1.1}deg)`;
+}
+{
+  let inView = true;
   new IntersectionObserver(([e]) => { inView = e.isIntersecting; }).observe(track);
-  const loop = (t) => { requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000); last = t; if (inView && !document.hidden) field.step(dt); };
+  const loop = (t) => { requestAnimationFrame(loop); if (inView && !document.hidden && progress < 0.32) heroFrame(t); };
   requestAnimationFrame(loop);
-}).catch((e) => { console.warn('[hero]', e); state('error'); asideEl.textContent = 'The sky could not be drawn. Reload to try again.'; });
+  layoutHero();
+  let rw = stage.clientWidth;
+  new ResizeObserver(() => { if (Math.abs(stage.clientWidth - rw) < 2 && stage.clientWidth < 700) return; rw = stage.clientWidth; layoutHero(); layoutOrbs(); heroFrame(performance.now()); }).observe(stage);
+}
+const asideEl = $('#sgAside');
+state('ready');
 
 /* ---------- scroll story: one number, everything derives from it ---------- */
 const el = (s) => $(s);
-const E = { head: el('.sg-head'), sub: el('.sg-sub'), dock: el('.sg-dock'), bg: el('.sg-bg'), meadow: el('#bgMeadow'), wblur: el('#bgWblur'), win: el('#bgWindow'),
-  c1: el('.sg-ch--1'), c2: el('.sg-ch--2'), c3: el('.sg-ch--3'), shade: el('.sg-shade'), fin: el('.sg-final') };
+const E = { head: el('.sg-head'), sub: el('.sg-sub'), dock: el('.sg-dock'), bg: el('.sg-bg'), dusk: el('#bgField'), lshade: el('.sg-lshade'), wblur: el('#bgWblur'), win: el('#bgWindow'),
+  c1: el('.sg-ch--1'), c2: el('.sg-ch--2'), xM: el('#chMoon'), xS: el('#chSun'), qs: el('#sgQs'), shade: el('.sg-shade'),
+  oM: el('#orbMoon'), oS: el('#orbSun'), crH: el('#crHero'), crM: el('#crMoon'), crS: el('#crSun') };
 const set = (n, o, y = 0) => { n.style.opacity = o; n.style.transform = y ? `translateY(${y}px)` : ''; };
-function applyTimeline(p) {
-  [E.head, E.sub, E.dock].forEach((n, i) => { const t = seg(0.04 + i * 0.012, 0.09 + i * 0.012, p); set(n, 1 - t, -20 * t); });
-  E.meadow.style.opacity = seg(0.18, 0.28, p); E.wblur.style.opacity = seg(0.48, 0.58, p); E.win.style.opacity = seg(0.74, 0.88, p);
-  E.bg.style.transform = `scale(${1.08 - 0.08 * p})`;
-  { const t = seg(0.12, 0.17, p); set(E.c1, 1 - t, -12 * t); }
-  { const a = seg(0.27, 0.32, p), b = seg(0.42, 0.47, p); set(E.c2, a * (1 - b), 12 * (1 - a) - 12 * b); }
-  { const a = seg(0.57, 0.62, p), b = seg(0.70, 0.75, p); set(E.c3, a * (1 - b), 12 * (1 - a) - 12 * b); }
-  E.shade.style.opacity = 1 - 0.85 * seg(0.74, 0.88, p);
-  { const t = seg(0.90, 0.97, p); set(E.fin, t, 30 * (1 - t)); E.fin.style.pointerEvents = t > 0.5 ? 'auto' : 'none'; E.fin.inert = t < 0.5; }
-  [E.head, E.sub, E.dock].forEach((n) => { n.inert = p > 0.1; });
-  progress = p; if (field) field.setStory(chapterOf(p), releaseOf(p));
+const qa = [...document.querySelectorAll('#sgQs li:not(.eg)')];
+let G = null;
+function layoutOrbs() {
+  G = geo(stage.clientWidth, stage.clientHeight, stage.clientWidth < 700);
+  [[G.moon, E.oM, $('#phMoon')], [G.sun, E.oS, $('#phSun')]].forEach(([g, orb, ph]) => {
+    const P = g.P, fade = 'linear-gradient(90deg, transparent, #000 ' + 90 * g.k + 'px)';
+    Object.assign(orb.style, { left: g.cx - g.D / 2 + 'px', top: g.cy - g.D / 2 + 'px', width: g.D + 'px', height: g.D + 'px' });
+    const mask = `radial-gradient(circle at ${P.cx * g.k}px ${P.cy * g.k}px, #000 ${P.r * g.k * 1.02}px, transparent ${P.r * g.k * 1.18}px)`;
+    Object.assign(ph.style, { width: P.w * g.k + 'px', height: P.h * g.k + 'px', left: -(P.cx - P.r) * g.k + 'px', top: -(P.cy - P.r) * g.k + 'px', webkitMaskImage: mask + ', ' + fade, maskImage: mask + ', ' + fade, webkitMaskComposite: 'source-in', maskComposite: 'intersect' });
+  });
 }
+function applyTimeline(p) {
+  // I: what comes to your mind when you see a plane? Five questions answer themselves, an Emirates A380 as the example.
+  const hero = 1 - seg(0.24, 0.29, p);
+  [E.head, E.sub].forEach((n, i) => { const t = seg(0.24 + i * 0.01, 0.29 + i * 0.01, p); set(n, 1 - t, -20 * t); n.inert = p > 0.27; });
+  E.qs.style.opacity = seg(0.02, 0.05, p) * (1 - seg(0.24, 0.28, p));
+  qa.forEach((li, i) => { const t = seg(0.05 + i * 0.025, 0.09 + i * 0.025, p); li.lastElementChild.style.opacity = t; li.lastElementChild.style.transform = `translateY(${6 * (1 - t)}px)`; });
+  E.dusk.style.opacity = hero; E.lshade.style.opacity = hero;
+  E.win.style.opacity = seg(0.26, 0.34, p);
+  E.bg.style.transform = `scale(${1.08 - 0.08 * p})`;
+  { const a = seg(0.02, 0.06, p), b = seg(0.24, 0.28, p); set(E.c1, a * (1 - b), 10 * (1 - a) - 10 * b); }
+  { const a = seg(0.33, 0.38, p), b = seg(0.82, 0.86, p); set(E.c2, a * (1 - b), 10 * (1 - a) - 10 * b); }
+  E.xM.style.opacity = seg(0.33, 0.38, p) * (1 - seg(0.52, 0.56, p)); E.xS.style.opacity = seg(0.58, 0.63, p);
+  // II: the Moon, then the Sun. Straight photographs, each fading into the next.
+  const mIn = seg(0.3, 0.37, p) * (1 - seg(0.55, 0.62, p)), sIn = seg(0.55, 0.62, p);
+  E.oM.style.opacity = mIn; E.oS.style.opacity = sIn;
+  const cr = (n, a) => { n.style.opacity = a; n.inert = a < 0.5; n.style.pointerEvents = a > 0.5 ? 'auto' : 'none'; };
+  cr(E.crH, hero); cr(E.crM, seg(0.38, 0.42, p) * (1 - seg(0.5, 0.54, p))); cr(E.crS, seg(0.63, 0.67, p));
+  progress = p;
+  $('#hp').style.opacity = 1 - seg(0.26, 0.3, p);   // keep it hidden once the loop has stopped
+}
+layoutOrbs();
 let target = 0, shown = 0;
 const readScroll = () => {
   const r = track.getBoundingClientRect(), span = Math.max(1, r.height - innerHeight);
   let p = clamp01(-r.top / span);
-  if (reduced) p = p > 0.85 ? 1 : p > 0.55 ? STOPS[2] : p > 0.2 ? STOPS[1] : 0;
+  if (reduced) p = p > 0.9 ? 1 : p > 0.6 ? STOPS[3] : p > 0.3 ? STOPS[2] : p > 0.1 ? STOPS[1] : 0;
   target = p;
 };
 addEventListener('scroll', readScroll, { passive: true }); addEventListener('resize', readScroll);
@@ -145,23 +125,12 @@ if (forced !== null) { target = shown = clamp01(+forced); applyTimeline(shown); 
   if (Math.abs(next - shown) > 0.0002 || next !== shown) { shown = Math.abs(target - next) < 0.0003 ? target : next; applyTimeline(shown); }
 })();
 
-/* ---------- pointer: wind and pulses ---------- */
-const local = (x, y) => { const r = stage.getBoundingClientRect(); return { x: x - r.left, y: y - r.top }; };
-const onUi = (t) => t instanceof Element && !!t.closest('button, a');
-stage.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch' || !field) return; const p = local(e.clientX, e.clientY); field.pointer(p.x, p.y); });
-stage.addEventListener('pointerdown', (e) => { if (onUi(e.target) || !field) return; const p = local(e.clientX, e.clientY); field.pulse(p.x, p.y); });
-stage.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch' && field) field.leave(); });
-const touch = (e) => { const t = e.touches[0]; if (!t || onUi(e.target) || !field) return; const p = local(t.clientX, t.clientY); field.pointer(p.x, p.y); };
-stage.addEventListener('touchstart', touch, { passive: true }); stage.addEventListener('touchmove', touch, { passive: true });
-
 /* ---------- dock ---------- */
 const toProgress = (p) => {
   const top = track.getBoundingClientRect().top + scrollY, span = track.offsetHeight - innerHeight;
   scrollTo({ top: top + span * p, behavior: reduced ? 'auto' : 'smooth' });
 };
-$('#sgPulse').addEventListener('click', () => { if (field) field.pulse(stage.clientWidth * (stage.clientWidth < 700 ? 0.5 : 0.62), stage.clientHeight * 0.55, 1.2); });
 $('#sgNext').addEventListener('click', () => toProgress(STOPS.find((s) => s > progress + 0.02) ?? 1));
-$('#sgAgain').addEventListener('click', () => toProgress(0));
 
 /* ---------- intro (once per session) ---------- */
 if (!reduced && forced === null) {
