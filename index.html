@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overhead: everything above you, labeled</title>
+<meta name="description" content="Point your phone at any light in the sky. Overhead tells you whether it's a planet, a satellite or a flight, placed exactly where it really is.">
+<meta name="apple-itunes-app" content="app-id=6782262384">
+<meta name="theme-color" content="#02030B">
+<meta property="og:title" content="Overhead: everything above you, labeled">
+<meta property="og:description" content="Point your phone at any light in the sky. Overhead tells you whether it's a planet, a satellite or a flight, placed exactly where it really is.">
+<meta property="og:image" content="img/sky.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.png">
+<style>
+  :root {
+    --bg: #02030B;
+    --panel: rgba(255,255,255,.06);
+    --line: rgba(255,255,255,.12);
+    --gold: #F0B24A;
+    --text: #F4F3EF;
+    --dim: rgba(244,243,239,.68);
+    --ease: cubic-bezier(.23,1,.32,1);
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, system-ui, sans-serif;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { background:var(--bg); color:var(--text); font:17px/1.55 var(--sans); -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+  a { color:inherit; }
+  img { display:block; max-width:100%; }
+  .wrap { width:min(1120px, 100% - 40px); margin-inline:auto; }
+  .kicker { font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); font-weight:600; }
+  h1,h2,h3 { letter-spacing:-.02em; line-height:1.06; }
+  h2 { font-size:clamp(30px,5vw,52px); font-weight:700; }
+  h3 { font-size:22px; font-weight:650; line-height:1.2; }
+  p.lead { color:var(--dim); max-width:52ch; margin-top:16px; }
+
+
+  nav.top { display:flex; align-items:center; justify-content:space-between; padding:18px 0; }
+  nav.top .brand { display:flex; align-items:center; gap:10px; font-weight:650; text-decoration:none; }
+  nav.top .brand img { width:30px; height:30px; border-radius:8px; }
+  nav.top a.mini { font-size:14px; color:var(--dim); text-decoration:none; }
+  nav.top a.mini:hover { color:var(--text); }
+
+
+
+  /* phone frame around real screenshots */
+  .phone { position:relative; width:min(100%,320px); margin-inline:auto; border-radius:46px; padding:9px; background:#0b0d18; border:1px solid var(--line); box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.6); }
+  .phone img { border-radius:38px; width:100%; height:auto; }
+  
+  main, footer { position:relative; z-index:1; }
+  .badge { display:inline-flex; align-items:center; background:#000; border:1px solid rgba(255,255,255,.3); border-radius:12px; padding:10px 22px; text-decoration:none; transition:transform 160ms var(--ease); }
+  .badge:active { transform:scale(.97); }
+  .badge span { display:block; font-size:11px; line-height:1.1; color:var(--dim); }
+  .badge strong { display:block; font-size:19px; line-height:1.15; font-weight:600; }
+  .note { font-size:14px; color:var(--dim); }
+
+  /* signature moment: the sky is a sticky stage in a tall scroll track */
+  nav.top { position:fixed; top:0; left:0; right:0; z-index:5; padding:16px 0; display:flex; }
+  nav.top .wrap { display:flex; align-items:center; justify-content:space-between; }
+  nav.top .brand { display:flex; align-items:center; gap:10px; font-weight:650; text-decoration:none; }
+  nav.top .brand img { width:30px; height:30px; border-radius:8px; }
+  nav.top .right { display:flex; align-items:center; gap:20px; }
+  nav.top a.mini { font-size:14px; color:var(--dim); text-decoration:none; }
+  nav.top a.mini:hover { color:var(--text); }
+  nav.top a.get { font-size:14px; font-weight:600; color:#02030B; background:var(--gold); border-radius:999px; padding:7px 16px; text-decoration:none; }
+  .track { height:440svh; position:relative; }
+  .stage { position:sticky; top:0; height:100svh; overflow:hidden; }
+  .stage canvas { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:pan-y; }
+  .cap { position:absolute; left:max(20px, calc((100vw - 1120px)/2)); bottom:11svh; width:min(560px, calc(100% - 40px)); opacity:0; visibility:hidden; }
+  .cap.on { visibility:visible; }
+  .cap h1, .cap h2 { font-weight:750; }
+  .cap h1 { font-size:clamp(40px,7.4vw,88px); }
+  .cap h2 { font-size:clamp(32px,5.4vw,60px); }
+  .cap .lead { font-size:19px; }
+  .cap h1 .w { display:inline-block; }
+  .cta-row { display:flex; flex-wrap:wrap; align-items:center; gap:16px; margin-top:28px; }
+  .sample { position:absolute; right:max(20px, calc((100vw - 1120px)/2)); bottom:22px; font-size:12px; color:var(--dim); opacity:.7; }
+  .scrollhint { position:absolute; left:50%; bottom:20px; width:1px; height:34px; background:linear-gradient(var(--gold), transparent); transform:translateX(-50%); }
+  @media (max-width:700px) { .cap { bottom:9svh; } .sample { display:none; } .cap .lead { font-size:17px; } }
+  @media (max-height:520px) { .cap { bottom:6svh; width:min(46vw,560px); } }
+
+  section { padding:90px 0; }
+  .head { margin-bottom:46px; }
+
+  /* features: one big, two small, on purpose */
+  .grid { display:grid; grid-template-columns:1.25fr 1fr; grid-template-rows:auto auto; gap:20px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:24px; padding:30px; overflow:hidden; }
+  .card p { color:var(--dim); margin-top:10px; max-width:42ch; }
+  .card.big { grid-row:span 2; display:grid; grid-template-columns:1fr; gap:26px; align-content:space-between; }
+  .card.big .phone { width:min(100%,260px); margin:0 auto -90px; }
+  .card:not(.big) { align-self:start; }
+  .card .kicker { display:block; margin-bottom:12px; }
+
+  /* split bands */
+  .split { display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center; }
+  .split.rev .copy { order:2; }
+  .split .shot img { max-height:640px; object-fit:cover; object-position:top; border-radius:22px; border:1px solid var(--line); width:min(100%,430px); margin-inline:auto; box-shadow:0 24px 70px rgba(0,0,0,.55); }
+  .facts { list-style:none; margin-top:26px; display:grid; gap:14px; }
+  .facts li { padding-left:18px; position:relative; color:var(--dim); }
+  .facts li::before { content:""; position:absolute; left:0; top:.7em; width:8px; height:1px; background:var(--gold); }
+  .facts b { color:var(--text); font-weight:600; }
+
+
+  .watch { display:grid; grid-template-columns:auto 1fr; gap:34px; align-items:center; margin-top:20px; }
+  .watch img { width:150px; border-radius:36px; border:1px solid var(--line); }
+
+  .strip { border-block:1px solid var(--line); padding:44px 0; }
+  .strip .wrap { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:18px 40px; }
+  .strip p { font-size:20px; max-width:44ch; }
+  .strip a { color:var(--gold); }
+
+  footer { padding:60px 0 50px; }
+  footer .wrap { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:24px; }
+  footer .links { display:flex; gap:22px; color:var(--dim); font-size:15px; }
+  footer .links a { text-decoration:none; } footer .links a:hover { color:var(--text); }
+  footer .tag { width:100%; color:var(--dim); font-size:14px; }
+
+  @media (max-width:860px) {
+    .grid, .split { grid-template-columns:1fr; }
+    .card.big { grid-row:auto; }
+    .split.rev .copy { order:0; }
+    section { padding:64px 0; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    html { scroll-behavior:auto; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="top"><div class="wrap">
+  <a class="brand" href="#top"><img src="img/icon.png" alt="" width="30" height="30">Overhead</a>
+  <div class="right"><a class="mini" href="privacy.html">Privacy</a><a class="get" href="https://apps.apple.com/app/id6782262384">Get the app</a></div>
+</div></nav>
+
+<main>
+<div class="track" id="top">
+  <div class="stage" id="stage">
+    <canvas id="c" aria-hidden="true"></canvas>
+
+    <div class="cap on" id="cap0" style="opacity:1">
+      <h1 id="headline">Everything above you, labeled.</h1>
+      <p class="lead" id="subhead">Point your phone at any light in the sky. Overhead tells you whether it's a planet, a satellite, or a flight to Doha, placed exactly where it really is.</p>
+      <div class="cta-row" id="cta">
+        <a class="badge" href="https://apps.apple.com/app/id6782262384" aria-label="Download Overhead on the App Store"><div><span>Download on the</span><strong>App Store</strong></div></a>
+        <span class="note">iPhone and iPad · free to start</span>
+      </div>
+    </div>
+    <div class="cap" id="cap1"><h2>Every light gets a name.</h2><p class="lead">Planes, satellites and planets, labeled where they really are.</p></div>
+    <div class="cap" id="cap2"><h2>The stars join up.</h2><p class="lead">1,600 stars and their constellations, worked out on your phone.</p></div>
+    <div class="cap" id="cap3"><h2>Then it tells you when.</h2><p class="lead">When a plane is about to cross the Moon or Sun from where you stand, Overhead counts you down and hands you the shutter.</p>
+      <div class="cta-row"><a class="badge" href="https://apps.apple.com/app/id6782262384" aria-label="Download Overhead on the App Store"><div><span>Download on the</span><strong>App Store</strong></div></a></div>
+    </div>
+    <span class="sample" id="sample">A sample sky, drawn for this page.</span>
+    <span class="scrollhint" id="hint" aria-hidden="true"></span>
+  </div>
+</div>
+<noscript><style>.cap{opacity:1!important;visibility:visible!important}.cap:not(#cap0){display:none}.track{height:100svh}</style></noscript>
+
+<section>
+  <div class="wrap">
+    <div class="head">
+      <span class="kicker">What you get</span>
+      <h2 style="margin-top:12px;max-width:16ch">One sky, with every light named.</h2>
+    </div>
+    <div class="grid">
+      <article class="card big">
+        <div>
+          <span class="kicker">Point and know</span>
+          <h3>Meteor or A380?</h3>
+          <p>Every "was that one?!" gets an answer. Planes, planets, stars and the ISS share one sky. Tap any light and know what it is, who flies it and where it's going.</p>
+        </div>
+        <div class="phone"><img src="img/events.jpg" alt="A banner reading 'OMS838 crosses the Moon, look SE, 42 degrees up' with a sky events list below" width="720" height="1565" loading="lazy"></div>
+      </article>
+      <article class="card">
+        <span class="kicker">Transits</span>
+        <h3>Catch a plane crossing the Moon</h3>
+        <p>Overhead works out when a plane will cross the face of the Moon or Sun from exactly where you stand, counts you down, and hands you the shutter.</p>
+      </article>
+      <article class="card">
+        <span class="kicker">Sky journal</span>
+        <h3>A log you earn</h3>
+        <p>Every flight you spot builds your tier. Medals are earned by looking up, never bought.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap split">
+    <div class="copy">
+      <span class="kicker">Tonight</span>
+      <h2 style="margin-top:12px">Know before you step outside.</h2>
+      <p class="lead">The radar shows every aircraft near you. The forecast scores each dark hour for cloud, darkness and moonlight, then tells you the best window to look up.</p>
+      <ul class="facts">
+        <li><b>Radar range</b> from 10 to 80 nautical miles, shared across the app.</li>
+        <li><b>Clear-sky score</b> for tonight, still readable offline from the last forecast.</li>
+        <li><b>ISS rise times</b> and the Moon's phase on the same screen.</li>
+      </ul>
+    </div>
+    <div class="shot"><img src="img/home.jpg" alt="Home screen: 60 aircraft overhead on a radar, ISS rises in 197 minutes, and tonight's sky forecast scored 70" width="720" height="1568" loading="lazy"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap split rev">
+    <div class="copy">
+      <span class="kicker">Spotter rank</span>
+      <h2 style="margin-top:12px">Medals struck in metal.</h2>
+      <p class="lead">Spot ten flights and you are a Spotter. Keep going through Sky Watcher, Sky Tracker and Plane Chaser. Rare aircraft earn their own medals.</p>
+      <div class="watch">
+        <img src="img/watch.jpg" alt="Overhead on Apple Watch Ultra" width="150" height="150" loading="lazy">
+        <p style="color:var(--dim)">On your wrist: your next ISS pass, and what's up tonight.</p>
+      </div>
+    </div>
+    <div class="shot"><img src="img/medals.jpg" alt="Tiers and medals screen with a silver 200-flights medal and a Navigator rank" width="720" height="1565" loading="lazy"></div>
+  </div>
+</section>
+
+<div class="strip">
+  <div class="wrap">
+    <p>No account. No ads. Anonymous usage statistics you can switch off. Your location goes only to public flight services to fetch the sky around you.</p>
+    <a href="privacy.html">Read the privacy policy</a>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="badge" href="https://apps.apple.com/app/id6782262384" aria-label="Download Overhead on the App Store">
+      <div><span>Download on the</span><strong>App Store</strong></div>
+    </a>
+    <div class="links"><a href="privacy.html">Privacy</a><a href="mailto:hemalmodi3@gmail.com">Contact</a></div>
+    <p class="tag">Made for people who look up.</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const qs = new URLSearchParams(location.search);
+  const forced = qs.has('p') ? Math.min(1, Math.max(0, +qs.get('p'))) : null; // ?p=0.5 pins progress, used for review captures
+  const stage = document.getElementById('stage'), track = document.getElementById('top');
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  const caps = [0, 1, 2, 3].map(i => document.getElementById('cap' + i));
+  const hint = document.getElementById('hint');
+  const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const small = innerWidth < 700;
+
+  // ---- built once, in 0..1 stage coordinates so resize never rebuilds the sky
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const stars = Array.from({ length: small ? 90 : 150 }, () => ({ x: rnd(), y: rnd() * .92, r: rnd() < .85 ? .7 : 1.3, a: .25 + rnd() * .55, d: 4 + rnd() * 5, o: rnd() * 6, born: rnd() * .5 }));
+  const dipper = (small ? [[.10,.50],[.20,.47],[.31,.49],[.40,.54],[.44,.60],[.56,.62],[.58,.54],[.40,.54]] : [[.44,.34],[.49,.31],[.55,.33],[.60,.38],[.62,.45],[.70,.47],[.72,.39],[.60,.38]]); // generic seven-star shape
+  const lights = [
+    { id: 'plane', name: 'QTR649', to: ' to Doha', sub: '38,000 ft · overhead now', x0: .12, y: .22, v: .006, at: .12, dx: 58, dy: 46 },
+    { id: 'iss',   name: 'International Space Station', to: '', sub: 'passing north', x0: .46, y: .12, v: .02, at: .19, dx: 22, dy: 30 },
+    { id: 'jup',   name: 'Jupiter', to: '', sub: 'planet · bright', x0: .34, y: .40, v: 0, at: .26, dx: -44, dy: 42 },
+  ];
+  const moon = { x: small ? .72 : .8, y: small ? .36 : .34, r: 0 };
+  let W = 0, H = 0, dpr = 1, quality = 1;
+  const fit = () => {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    if (Math.abs(w - W) < 2 && Math.abs(h - H) < 2 && cv.width) return; // ignore URL-bar-size jitter
+    W = w; H = h; dpr = Math.min(2, devicePixelRatio || 1) * quality;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    moon.r = Math.min(W, H) * (small ? .10 : .115);
+  };
+  fit(); new ResizeObserver(fit).observe(stage);
+
+  // ---- progress: scroll sets the target, the loop eases toward it
+  const snaps = [0, .30, .55, .90];
+  let target = 0, p = forced ?? 0;
+  const readScroll = () => {
+    const r = track.getBoundingClientRect(), span = r.height - innerHeight;
+    let t = Math.min(1, Math.max(0, -r.top / span));
+    if (reduced) t = snaps.reduce((b, s) => Math.abs(s - t) < Math.abs(b - t) ? s : b, 0);
+    target = t;
+  };
+  addEventListener('scroll', readScroll, { passive: true }); readScroll();
+
+  // ---- pointer lens
+  const lens = { x: -999, y: -999, a: 0, ta: 0, R: small ? 60 : 90 };
+  const mv = e => { const b = cv.getBoundingClientRect(); lens.x = e.clientX - b.left; lens.y = e.clientY - b.top; lens.ta = 1; };
+  stage.addEventListener('pointermove', mv, { passive: true });
+  stage.addEventListener('pointerdown', mv, { passive: true });
+  stage.addEventListener('pointerleave', () => lens.ta = 0);
+  stage.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') lens.ta = 0; });
+  const px = { x: 0, y: 0, tx: 0, ty: 0 };
+
+  // ---- entrance (once): stars + headline words
+  let seen = false; try { seen = localStorage.getItem('overhead-intro') === '1'; } catch (e) {}
+  const k = (seen || forced !== null) ? 0 : (reduced ? .15 : 1);
+  let t0 = performance.now(), skipped = false;
+  const intro = () => skipped ? 1 : Math.min(1, (performance.now() - t0) / Math.max(1, 600 * k));
+  const h = document.getElementById('headline'); h.setAttribute('aria-label', h.textContent);
+  h.innerHTML = h.textContent.split(' ').map(w => `<span class="w" aria-hidden="true">${w}</span>`).join(' ');
+  const anims = [];
+  h.querySelectorAll('.w').forEach((w, i) => {
+    const fr = reduced ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0)' }];
+    anims.push(w.animate(fr, { duration: Math.max(1, 350 * k), delay: 900 * k + i * 60 * k, fill: 'both', easing: 'cubic-bezier(.23,1,.32,1)' }));
+  });
+  ['subhead', 'cta'].forEach(id => anims.push(document.getElementById(id).animate(
+    reduced ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }],
+    { duration: Math.max(1, 400 * k), delay: 1300 * k, fill: 'both', easing: 'cubic-bezier(.23,1,.32,1)' })));
+  const evs = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
+  const skip = () => { skipped = true; anims.forEach(a => { try { a.finish(); } catch (e) {} }); evs.forEach(e => removeEventListener(e, skip)); };
+  evs.forEach(e => addEventListener(e, skip, { passive: true }));
+  setTimeout(() => { evs.forEach(e => removeEventListener(e, skip)); try { localStorage.setItem('overhead-intro', '1'); } catch (e) {} }, 2600);
+
+  // ---- drawing helpers
+  const GOLD = '240,178,74';
+  function label(x, y, l, alpha, pin) {
+    // leader from the light to a glass label, drawn as far as `alpha` allows
+    const lx = x + l.dx, ly = y + l.dy;
+    ctx.save(); ctx.globalAlpha = alpha;
+    ctx.strokeStyle = `rgba(${GOLD},.9)`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y);
+    const e = Math.min(1, alpha * 1.6); ctx.lineTo(lerp(x, lx, e), lerp(y, ly, e)); ctx.stroke();
+    if (alpha > .45) {
+      const a2 = ss(.45, 1, alpha), s = lerp(.95, 1, a2);
+      ctx.font = '600 14px -apple-system, "SF Pro Text", Inter, system-ui, sans-serif';
+      const w1 = ctx.measureText(l.name + l.to).width;
+      ctx.font = '12px -apple-system, "SF Pro Text", Inter, system-ui, sans-serif';
+      const w2 = ctx.measureText(l.sub).width, bw = Math.max(w1, w2) + 28, bh = 46;
+      let bx = l.dx < 0 ? lx - bw : lx, by = ly;
+      bx = Math.min(W - bw - 12, Math.max(12, bx)); by = Math.min(H * .62, Math.max(70, by));
+      ctx.translate(bx, by); ctx.scale(s, s); ctx.globalAlpha = alpha * a2;
+      ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.strokeStyle = 'rgba(255,255,255,.14)';
+      ctx.beginPath(); ctx.roundRect(0, 0, bw, bh, 12); ctx.fill(); ctx.stroke();
+      ctx.font = '600 14px -apple-system, "SF Pro Text", Inter, system-ui, sans-serif';
+      ctx.fillStyle = '#F4F3EF'; ctx.fillText(l.name, 14, 20);
+      if (l.to) { ctx.fillStyle = `rgb(${GOLD})`; ctx.fillText(l.to, 14 + ctx.measureText(l.name).width, 20); }
+      ctx.font = '12px -apple-system, "SF Pro Text", Inter, system-ui, sans-serif';
+      ctx.fillStyle = 'rgba(244,243,239,.68)'; ctx.fillText(l.sub, 14, 37);
+    }
+    ctx.restore();
+  }
+  function dot(x, y, r, a = 1) {
+    ctx.save(); ctx.globalAlpha = a; ctx.shadowColor = 'rgba(255,244,214,.9)'; ctx.shadowBlur = 8;
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore();
+  }
+  function drawMoon(a, litShift) {
+    const { r } = moon, x = moon.x * W, y = moon.y * H;
+    ctx.save(); ctx.globalAlpha = a;
+    const g = ctx.createRadialGradient(x, y, r * .9, x, y, r * 2.4);
+    g.addColorStop(0, 'rgba(255,244,214,.28)'); g.addColorStop(1, 'rgba(255,244,214,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 2.4, 0, 7); ctx.fill();
+    ctx.fillStyle = '#e9e6d9'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(120,118,105,.35)';
+    [[-.3,-.25,.2],[.25,.1,.16],[-.05,.38,.11]].forEach(([dx, dy, rr]) => { ctx.beginPath(); ctx.arc(x + dx * r, y + dy * r, rr * r, 0, 7); ctx.fill(); });
+    ctx.restore();
+  }
+  function drawPlane(x, y, s, ang) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(s, s); ctx.fillStyle = '#0a0906';
+    ctx.beginPath(); ctx.moveTo(-50,0); ctx.quadraticCurveTo(-40,-3,-24,-3); ctx.lineTo(-8,-3); ctx.lineTo(-22,-16); ctx.lineTo(-15,-16);
+    ctx.lineTo(7,-3); ctx.lineTo(27,-3); ctx.quadraticCurveTo(41,-3,48,0); ctx.quadraticCurveTo(41,3,27,3); ctx.lineTo(7,3);
+    ctx.lineTo(-15,15); ctx.lineTo(-22,15); ctx.lineTo(-8,3); ctx.lineTo(-24,3); ctx.quadraticCurveTo(-40,3,-50,0); ctx.fill(); ctx.restore();
+  }
+
+  // ---- the single frame loop
+  let running = true, last = performance.now(), ft = [];
+  const lensTarget = [];
+  function frame(now) {
+    if (!running) return;
+    requestAnimationFrame(frame);
+    const dt = Math.min(64, now - last); last = now; ft.push(dt); if (ft.length > 40) ft.shift();
+    if (ft.length === 40 && quality > .6 && ft.reduce((a, b) => a + b) / 40 > 24) { quality = .6; W = 0; fit(); ft = []; }
+    if (forced === null) p = reduced ? target : p + (target - p) * .12; else p = forced;
+    lens.a += (lens.ta - lens.a) * .15; px.x += (px.tx - px.x) * .06; px.y += (px.ty - px.y) * .06;
+    const tsec = now / 1000, intr = intro();
+
+    ctx.clearRect(0, 0, W, H);
+    const dim = 1 - .6 * ss(.9, 1, p), ldim = 1 - .8 * ss(.76, .86, p);
+
+    // stars
+    for (const s of stars) {
+      const tw = reduced ? 1 : .78 + .22 * Math.sin(tsec / s.d * 6.28 + s.o);
+      const born = ss(s.born, s.born + .5, intr);
+      ctx.globalAlpha = s.a * tw * born;
+      ctx.fillStyle = '#fff'; ctx.beginPath();
+      ctx.arc(s.x * W + px.x * (s.r > 1 ? 3 : 1.5), s.y * H + px.y * (s.r > 1 ? 3 : 1.5), s.r, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // constellation, drawn star to star
+    const cp = ss(.40, .66, p);
+    if (cp > 0) {
+      const segs = dipper.length - 1, f = cp * segs;
+      ctx.strokeStyle = 'rgba(160,185,255,.55)'; ctx.lineWidth = 1; ctx.beginPath();
+      dipper.forEach(([x, y], i) => {
+        if (i > f + 1) return; const px_ = x * W, py_ = y * H;
+        if (i === 0) ctx.moveTo(px_, py_);
+        else { const pr = dipper[i - 1], t = Math.min(1, f - (i - 1)); if (t > 0) ctx.lineTo(lerp(pr[0] * W, px_, t), lerp(pr[1] * H, py_, t)); }
+      });
+      ctx.stroke();
+      dipper.forEach(([x, y], i) => { if (i <= f) dot(x * W, y * H, 1.8, .9 * dim); });
+    }
+
+    // moon + transit
+    const ma = ss(.58, .75, p);
+    if (ma > 0) drawMoon(ma * dim, 0);
+    const tp = ss(.76, .95, p) ;
+    if (tp > 0 && tp < 1.001) {
+      const mx = moon.x * W, my = moon.y * H, ang = -14 * Math.PI / 180, span = moon.r * 7;
+      const u = (reduced && p >= .9) ? .5 : (p - .76) / .19, o = (u - .5) * span;
+      const x = mx + Math.cos(ang) * o, y = my + Math.sin(ang) * o, s = moon.r / 52;
+      ctx.save(); ctx.globalAlpha = ma * ss(0, .06, u) * (1 - ss(.94, 1, u));
+      ctx.strokeStyle = 'rgba(20,18,14,.55)'; ctx.lineWidth = 1.5;
+      for (const off of [-5, 5]) { ctx.beginPath(); ctx.moveTo(x - Math.cos(ang) * 54 * s, y - Math.sin(ang) * 54 * s + off * s); ctx.lineTo(x - Math.cos(ang) * 54 * s * 8, y - Math.sin(ang) * 54 * s * 8 + off * s); ctx.stroke(); }
+      ctx.restore();
+      // a dark plane is only visible against the lit disc, so draw it light elsewhere
+      const onDisc = Math.hypot(x - mx, y - my) < moon.r;
+      ctx.save(); ctx.globalAlpha = ma * ss(0, .06, u) * (1 - ss(.94, 1, u));
+      if (onDisc) drawPlane(x, y, s, ang); else { ctx.fillStyle = 'rgba(244,243,239,.85)'; ctx.translate(x, y); ctx.rotate(ang); ctx.fillRect(-14 * s, -1.5, 28 * s, 3); }
+      ctx.restore();
+      // alert chip, like the app's
+      const al = ss(.76, .80, p) * (1 - ss(.97, 1, p)) * ma;
+      if (al > .01) {
+        const left = Math.max(0, 2.2 * 60 * (1 - u)), mm = Math.floor(left / 60), sc = Math.floor(left % 60);
+        ctx.save(); ctx.globalAlpha = al; const cw = Math.min(W - 40, 330), cx = Math.min(W - cw - 20, Math.max(20, moon.x * W - cw / 2)), cy = Math.max(72, my - moon.r - 82);
+        ctx.fillStyle = 'rgba(70,52,20,.65)'; ctx.strokeStyle = 'rgba(240,178,74,.35)'; ctx.beginPath(); ctx.roundRect(cx, cy, cw, 54, 14); ctx.fill(); ctx.stroke();
+        ctx.font = '600 14px -apple-system, "SF Pro Text", Inter, system-ui, sans-serif'; ctx.fillStyle = '#F4F3EF'; ctx.fillText('OMS838 crosses the Moon', cx + 16, cy + 23);
+        ctx.font = '12px -apple-system, "SF Pro Text", Inter, system-ui, sans-serif'; ctx.fillStyle = 'rgba(244,243,239,.68)'; ctx.fillText('Look SE · 42° up', cx + 16, cy + 40);
+        ctx.font = '600 20px -apple-system, "SF Pro Display", Inter, system-ui, sans-serif'; ctx.fillStyle = `rgb(${GOLD})`; ctx.textAlign = 'right';
+        ctx.fillText(mm + ':' + String(sc).padStart(2, '0'), cx + cw - 16, cy + 33); ctx.textAlign = 'left'; ctx.restore();
+      }
+    }
+
+    // lights and labels
+    const labeledAt = (l) => ss(l.at, l.at + .12, p);
+    for (const l of lights) {
+      const drift = reduced ? 0 : tsec * l.v * (l.id === 'iss' ? 1 : 1);
+      const x = ((l.x0 + drift) % 1.1) * W - .05 * W, y = l.y * H + (l.id === 'plane' ? 0 : 0);
+      const near = Math.hypot(x - lens.x, y - lens.y) < lens.R;
+      let a = labeledAt(l) * ldim;
+      if (near) a = Math.max(a, lens.a * .95);
+      dot(x, y, l.id === 'jup' ? 2.6 : 2, 1);
+      if (a > .01) label(x, y, l, a);
+    }
+
+    // lens ring
+    if (lens.a > .02) {
+      ctx.save(); ctx.globalAlpha = lens.a * .5; ctx.strokeStyle = `rgba(${GOLD},.7)`; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(lens.x, lens.y, lens.R, 0, 7); ctx.stroke(); ctx.restore();
+    }
+
+    // captions: crossfade by chapter, hide hidden ones from focus
+    const w = [1 - ss(.05, .11, p), ss(.13, .19, p) * (1 - ss(.34, .40, p)), ss(.42, .48, p) * (1 - ss(.62, .68, p)), ss(.78, .86, p)];
+    caps.forEach((c, i) => { c.style.opacity = w[i]; c.classList.toggle('on', w[i] > .04); c.style.transform = reduced ? '' : `translateY(${(1 - w[i]) * 8}px)`; });
+    hint.style.opacity = 1 - ss(0, .04, p);
+  }
+  requestAnimationFrame(frame);
+
+  // pause when the story is off screen or the tab is hidden
+  const wake = () => { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } };
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) wake(); else running = false; }).observe(track);
+  document.addEventListener('visibilitychange', () => document.hidden ? running = false : wake());
+  if (!reduced) addEventListener('pointermove', e => { px.tx = e.clientX / innerWidth - .5; px.ty = e.clientY / innerHeight - .5; }, { passive: true });
+})();
+</script>
+</body>
+</html>
