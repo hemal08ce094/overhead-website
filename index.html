@@ -3,451 +3,87 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Overhead: the best plane spotting app</title>
-<meta name="description" content="Point your phone at any light in the sky. Overhead tells you whether it's a planet, a satellite or a flight, placed exactly where it really is.">
+<title>Overhead: what plane is that?</title>
+<meta name="description" content="Point your iPhone at a plane and Overhead tells you what it is and where it is going. Then take the window seat on a live flight.">
 <meta name="apple-itunes-app" content="app-id=6782262384">
-<meta name="theme-color" content="#02030B">
-<meta property="og:title" content="Overhead: the best plane spotting app">
-<meta property="og:description" content="Point your phone at any light in the sky. Overhead tells you whether it's a planet, a satellite or a flight, placed exactly where it really is.">
+<meta name="theme-color" content="#05070d">
 <link rel="canonical" href="https://hemal08ce094.github.io/overhead-website/">
+<meta property="og:title" content="Overhead: what plane is that?">
+<meta property="og:description" content="Point your iPhone at a plane and Overhead tells you what it is and where it is going.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://hemal08ce094.github.io/overhead-website/">
 <meta property="og:site_name" content="Overhead">
-<meta property="og:image" content="https://hemal08ce094.github.io/overhead-website/img/og.jpg">
+<meta property="og:image" content="https://hemal08ce094.github.io/overhead-website/img/og-what-plane.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta name="twitter:image" content="https://hemal08ce094.github.io/overhead-website/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="img/icon.png">
-<style>
-  :root {
-    --bg: #02030B;
-    --panel: rgba(255,255,255,.06);
-    --line: rgba(255,255,255,.12);
-    --gold: #F0B24A;
-    --text: #F4F3EF;
-    --dim: rgba(244,243,239,.68);
-    --ease: cubic-bezier(.23,1,.32,1);
-    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
-    --serif: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
-    --mono: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
-    --cream: #f4ead2;
-  }
-  * { margin:0; padding:0; box-sizing:border-box; }
-    body { background:var(--bg); color:var(--text); font:17px/1.55 var(--sans); -webkit-font-smoothing:antialiased; overflow-x:hidden; }
-  a { color:inherit; }
-  img { display:block; max-width:100%; }
-  .wrap { width:min(1120px, 100% - 40px); margin-inline:auto; }
-  .kicker { font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); font-weight:600; }
-  h1,h2,h3 { letter-spacing:-.02em; line-height:1.06; }
-  h2 { font-size:clamp(30px,5vw,52px); font-weight:700; }
-  h3 { font-size:22px; font-weight:650; line-height:1.2; }
-  p.lead { color:var(--dim); max-width:52ch; margin-top:16px; }
-
-
-  nav.top { display:flex; align-items:center; justify-content:space-between; padding:18px 0; }
-  nav.top .brand { display:flex; align-items:center; gap:10px; font-weight:650; text-decoration:none; }
-  nav.top .brand img { width:30px; height:30px; border-radius:8px; }
-  nav.top a.mini { font-size:14px; color:var(--dim); text-decoration:none; }
-  nav.top a.mini:hover { color:var(--text); }
-
-
-
-  /* phone frame around real screenshots */
-  .phone { position:relative; width:min(100%,320px); margin-inline:auto; border-radius:46px; padding:9px; background:#0b0d18; border:1px solid var(--line); box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.6); }
-  .phone img { border-radius:38px; width:100%; height:auto; }
-  
-  main, footer { position:relative; z-index:1; }
-  .badge { display:inline-flex; align-items:center; background:#000; border:1px solid rgba(255,255,255,.3); border-radius:12px; padding:10px 22px; text-decoration:none; transition:transform 160ms var(--ease); }
-  .badge:active { transform:scale(.97); }
-  .badge span { display:block; font-size:11px; line-height:1.1; color:var(--dim); }
-  .badge strong { display:block; font-size:19px; line-height:1.15; font-weight:600; }
-  .note { font-size:14px; color:var(--dim); }
-
-  /* signature moment: glyph figures on a sticky stage inside a tall track */
-  .sg-track { position:relative; height:640vh; padding:0; }
-  .sg-stage { position:sticky; top:0; height:100vh; height:100svh; overflow:hidden; overflow:clip; background:var(--bg); user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; isolation:isolate; }
-  .sg-bg { position:absolute; inset:-2%; z-index:0; will-change:transform; }
-  .sg-bg__in { position:absolute; inset:0; }
-  .sg-bg__img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; opacity:0; }
-  #bgField { opacity:1; background:linear-gradient(180deg,#0d3a78 0%,#2169b5 38%,#5aa2de 72%,#8cc2ec 100%); overflow:hidden; }
-  #bgField .cl { position:absolute; border-radius:50%; background:rgba(255,255,255,.55); filter:blur(46px); animation:drift 60s linear infinite; }
-  #bgField .c1 { width:34vw; height:11vw; left:-6vw; top:8%; } #bgField .c2 { width:28vw; height:9vw; left:52vw; top:20%; animation-duration:80s; opacity:.6; }
-  #bgField .c3 { width:40vw; height:12vw; left:12vw; top:66%; animation-duration:70s; opacity:.7; } #bgField .c4 { width:26vw; height:8vw; left:74vw; top:74%; animation-duration:90s; opacity:.5; }
-  @keyframes drift { from { transform:translateX(0) } to { transform:translateX(-14vw) } }
-  .hp { position:absolute; z-index:2; left:0; top:0; will-change:transform; pointer-events:none; }
-  .hp__plane { position:relative; display:block; width:100%; height:auto; filter:drop-shadow(0 30px 40px rgba(2,14,40,.45)); will-change:transform; }
-  .hp__lbl { position:absolute; left:8%; top:108%; display:flex; align-items:center; gap:12px; color:#fff; opacity:0; text-shadow:0 1px 12px rgba(2,14,40,.6); transition:opacity .9s .9s; } .hp.locked .hp__lbl { opacity:1; }
-  .hp__lbl i { width:70px; height:2px; margin-right:6px; background:linear-gradient(90deg,transparent,#3dff7a); box-shadow:0 0 10px #3dff7a; } .hp__lbl b { display:block; font:500 16px/1.2 var(--mono); letter-spacing:.08em; } .hp__lbl small { display:block; font:500 12px/1.4 var(--mono); opacity:.75; }
-  .hp.still *, .hp.still { animation:none !important; transition:none !important; } .hp.still .hp__lbl { opacity:1; }
-  @media (prefers-reduced-motion:reduce) { #bgField .cl { animation:none; } }
-  .sg-lshade { position:absolute; inset:0; z-index:1; pointer-events:none; background:linear-gradient(90deg, rgba(2,10,30,.72), rgba(2,10,30,.3) 46%, rgba(2,10,30,0)), linear-gradient(0deg, rgba(2,10,30,.55), transparent 38%); }
-  #bgWblur { filter:brightness(.6) saturate(1.05); object-position:50% 40%; }
-  .sg-orbs { position:absolute; inset:0; z-index:1; pointer-events:none; }
-  .sg-orb { position:absolute; opacity:0; will-change:opacity; }
-  .sg-orb__disc { position:absolute; inset:0; border-radius:50%; }
-  .sg-orb--moon .sg-orb__disc { background:radial-gradient(circle at 40% 38%, #ddd8df, #a7a1ad 58%, #6f6978); box-shadow:0 0 90px 10px rgba(226,220,236,.22); }
-  .sg-orb--sun .sg-orb__disc { background:radial-gradient(circle at 42% 42%, #f8d6a0, #eeb072 64%, #cf8a4a); box-shadow:0 0 140px 24px rgba(240,150,60,.38); }
-  .sg-orb__ph { position:absolute; max-width:none; display:block; }
-  .sg-credit { position:absolute; z-index:5; right:calc(clamp(16px,3vw,44px) + 160px); bottom:clamp(24px,3.2vw,44px); margin:0; max-width:46ch; text-align:right; font:500 10.5px/1.5 var(--mono); letter-spacing:.1em; color:var(--dim); opacity:0; }
-  .sg-credit a { color:var(--cream); white-space:nowrap; }
-  .sg-ch { z-index:5; }
-  .sg-shade { position:absolute; inset:0; z-index:1; pointer-events:none; background:radial-gradient(120% 100% at 50% 50%, rgba(2,3,11,.05), rgba(2,3,11,.6)), linear-gradient(180deg, rgba(2,3,11,.4), transparent 30%, transparent 70%, rgba(2,3,11,.5)); }
-    .sg-grain { position:absolute; inset:0; z-index:3; pointer-events:none; opacity:.5; mix-blend-mode:overlay; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .85 0 0 0 .4 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-  .sg-top, .sg-head, .sg-sub, .sg-dock, .sg-ch, .sg-final, .sg-loader { position:absolute; z-index:5; }
-  .sg-top { top:0; left:clamp(16px,2.4vw,32px); right:clamp(16px,2.4vw,32px); display:grid; grid-template-columns:1fr auto 1fr; align-items:center; padding:clamp(14px,1.8vw,22px) 0 12px; border-bottom:1px solid var(--line); font:500 10.5px/1 var(--mono); letter-spacing:.14em; text-transform:uppercase; }
-  .sg-top a { text-decoration:none; }
-  .sg-brand { display:flex; align-items:center; gap:10px; }
-  .sg-brand img { width:24px; height:24px; border-radius:6px; }
-  .sg-top__c em { font-style:normal; color:var(--gold); }
-  .sg-top__r { justify-self:end; display:flex; align-items:center; gap:16px; color:var(--dim); }
-  .sg-top__r b { font-weight:500; color:#02030B; background:var(--cream); padding:2px 5px; font-variant-numeric:tabular-nums; }
-  .sg-get { color:#02030B; background:var(--gold); border-radius:999px; padding:8px 14px; font-weight:500; }
-  .sg-head { left:clamp(16px,3vw,44px); top:clamp(84px,13vh,150px); margin:0; font:700 clamp(40px,5.2vw,92px)/.98 var(--serif); letter-spacing:-.04em; text-shadow:0 2px 40px rgba(2,3,11,.5); pointer-events:none; }
-  .sg-head .ln { display:block; overflow:hidden; padding-bottom:.07em; }
-  .sg-head .li { display:inline-block; } .sg-head em { font-style:normal; color:var(--gold); }
-  .sg-sub { left:clamp(16px,3vw,44px); bottom:clamp(96px,12vh,130px); width:min(340px,30vw); pointer-events:none; }
-  .sg-sub__in { margin:0; font-size:14px; line-height:1.5; color:var(--dim); }
-  .sg-ch { left:clamp(16px,3vw,44px); bottom:clamp(190px,26vh,250px); margin:0; font:500 10.5px/1.4 var(--mono); letter-spacing:.16em; text-transform:uppercase; color:var(--dim); pointer-events:none; max-width:46ch; }
-  .sg-ch::before { content:''; display:inline-block; width:8px; height:8px; margin-right:10px; background:var(--gold); }
-  .sg-ch--1, .sg-ch--2 { display:none; }
-  .sg-xh { position:absolute; z-index:5; left:clamp(16px,3vw,44px); top:50%; transform:translateY(-50%); width:min(520px,34vw); margin:0; font:700 clamp(34px,4.4vw,72px)/1.02 var(--sans); letter-spacing:-.04em; opacity:0; text-shadow:0 2px 30px rgba(2,3,11,.6); pointer-events:none; }
-  .sg-xh small { display:block; margin-bottom:16px; font:600 12px/1 var(--sans); letter-spacing:.16em; text-transform:uppercase; color:var(--gold); }
-  .sg-xh em { font-style:normal; color:var(--gold); }
-  .sg-qs { position:absolute; z-index:5; left:clamp(16px,3vw,44px); top:56%; transform:translateY(-50%); margin:0; padding:0; list-style:none; width:min(420px,40vw); display:grid; gap:14px; opacity:0; }
-  .sg-qs li.eg { border-left-color:transparent; padding-left:0; } .sg-qs li.eg .q { color:var(--gold); }
-  .sg-qs li { display:grid; gap:4px; padding-left:16px; border-left:1px solid rgba(240,178,74,.55); text-shadow:0 1px 18px rgba(2,3,11,.9); }
-  .sg-qs .q { font:500 10.5px/1.3 var(--mono); letter-spacing:.14em; text-transform:uppercase; color:var(--dim); }
-  .sg-qs .a { font:600 clamp(22px,2.3vw,32px)/1.1 var(--serif); letter-spacing:-.02em; color:var(--cream); opacity:0; }
-  .sg-qs .a { transition:none; }
-  .sg-dock { left:clamp(16px,3vw,44px); bottom:clamp(24px,3.2vw,44px); }
-  .sg-dock__in { display:flex; gap:2px; padding:3px; border:1px solid var(--line); border-radius:999px; background:rgba(2,3,11,.5); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
-  .sg-dock button, .sg-final__btn { appearance:none; border:0; background:transparent; color:var(--cream); font:500 10.5px/1 var(--mono); letter-spacing:.14em; text-transform:uppercase; padding:11px 14px; border-radius:999px; cursor:pointer; white-space:nowrap; transition:background .25s, color .25s; }
-  .sg-dock button:hover:not(:disabled) { background:var(--cream); color:#02030B; }
-  .sg-dock button:disabled { opacity:.4; cursor:default; }
-  .sg-dock button:focus-visible, .sg-final__btn:focus-visible, .sg-top a:focus-visible { outline:1px solid currentColor; outline-offset:2px; }
-  .sg-final { inset:0; display:flex; flex-direction:column; justify-content:flex-end; padding:clamp(24px,4vw,64px); opacity:0; pointer-events:none; background:linear-gradient(to top, rgba(2,3,11,.75), transparent 55%); }
-  .sg-final__kicker { margin:0 0 14px; font:500 10.5px/1.4 var(--mono); letter-spacing:.16em; text-transform:uppercase; }
-  .sg-final__kicker::before { content:''; display:inline-block; width:8px; height:8px; margin-right:10px; background:var(--gold); }
-  .sg-final__title { margin:0; font:700 clamp(56px,9vw,168px)/.92 var(--serif); letter-spacing:-.045em; }
-  .sg-final__title em { font-style:normal; color:var(--gold); }
-  .sg-final__body { max-width:460px; margin:18px 0 22px; font-size:15px; line-height:1.5; color:var(--dim); }
-  .sg-final__row { display:flex; flex-wrap:wrap; align-items:center; gap:14px; }
-  .sg-final__btn { border:1px solid rgba(244,234,210,.5); padding:13px 18px; }
-  .sg-final__btn:hover { background:var(--cream); color:#02030B; }
-  .sg-loader { inset:0; display:grid; place-items:center; font:500 10.5px/1 var(--mono); letter-spacing:.18em; text-transform:uppercase; color:var(--dim); }
-  .sg-root:not([data-state=loading]) .sg-loader { display:none; }
-  @media (max-width:699px) {
-    .sg-top { grid-template-columns:1fr auto; } .sg-top__c, .sg-top__r b, .sg-top__r span { display:none; }
-    .sg-head { top:66px; font-size:clamp(28px,8.2vw,36px); right:16px; } .sg-head .ln { display:block; }
-    .sg-sub { display:none; left:16px; right:16px; width:auto; bottom:74px; } .sg-sub__in { font-size:12px; text-align:center; }
-    .sg-xh { top:auto; bottom:112px; transform:none; width:auto; right:16px; font-size:clamp(30px,8.4vw,40px); }
-    .sg-ch { left:0; right:0; text-align:center; bottom:120px; max-width:none; padding:0 16px; }
-    .sg-qs { top:auto; bottom:150px; transform:none; width:auto; right:16px; gap:7px; } .sg-qs .a { font-size:17px; } .sg-qs li { gap:1px; } .sg-qs .q { font-size:9.5px; }
-    .sg-credit { left:16px; right:16px; max-width:none; text-align:center; bottom:78px; }
-    .sg-dock { left:12px; right:12px; bottom:18px; display:flex; justify-content:center; }
-    .sg-final__title { font-size:clamp(44px,12vw,64px); }
-  }
-  @media (min-width:700px) and (max-width:1000px) { .sg-sub { display:none; } }
-
-  /* photographic backdrops that fade into the page */
-  .photo { position:relative; isolation:isolate; }
-  .photo::before { content:""; position:absolute; inset:0; z-index:-1; background:var(--ph) center/cover no-repeat; opacity:.38; -webkit-mask-image:linear-gradient(transparent, #000 22%, #000 78%, transparent); mask-image:linear-gradient(transparent, #000 22%, #000 78%, transparent); }
-  .photo::after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg, rgba(2,3,11,.85), rgba(2,3,11,.35) 60%, rgba(2,3,11,.7)); }
-  /* transits and spotting */
-  .tri { display:grid; grid-template-columns:1.2fr 250px 1.2fr; gap:28px; align-items:center; }
-  .ph { margin:0; } .tri .ph:last-child img { object-position:0 50%; } .ph img { width:100%; height:auto; aspect-ratio:1/1.05; object-fit:cover; border-radius:22px; border:1px solid var(--line); box-shadow:0 24px 70px rgba(0,0,0,.5); }
-  .biglead { font:600 clamp(24px,3.4vw,46px)/1.15 var(--sans); letter-spacing:-.03em; max-width:30ch; } .cta { margin-top:56px; display:flex; justify-content:center; }
-  .duo { display:flex; justify-content:center; gap:56px; margin-top:56px; } .duo figure { margin:0; width:min(100%,320px); } .duo .phone { width:100%; } .duo figcaption { margin-top:14px; font-size:14px; color:var(--dim); text-align:center; }
-  @media (max-width:700px) { .duo { flex-direction:column; align-items:center; } }
-  .notif .phone { width:min(100%,300px); margin:0 auto; }
-  .h3 { font:700 clamp(28px,3.4vw,46px)/1.08 var(--serif); letter-spacing:-.03em; margin-top:12px; max-width:22ch; }
-  /* hobby gallery: a fisheye strip driven by scroll */
-  .fx-track { position:relative; height:560vh; background:var(--bg); }
-  .fx-stage { position:sticky; top:0; height:100vh; height:100svh; overflow:hidden; overflow:clip; background:var(--bg); --fx-iy:-50%; }
-  .fx-strip { position:absolute; inset:0; z-index:1; }
-  .fx-chrome { position:absolute; inset:0; z-index:2; pointer-events:none; }
-  .fx-top { position:absolute; top:0; left:clamp(16px,2.4vw,32px); right:clamp(16px,2.4vw,32px); display:grid; grid-template-columns:1fr auto 1fr; align-items:center; padding:clamp(14px,1.8vw,22px) 0 12px; border-bottom:1px solid var(--line); font:600 10.5px/1 var(--sans); letter-spacing:.14em; text-transform:uppercase; }
-  .fx-top__r { justify-self:end; } .fx-logo { font-size:clamp(15px,1.4vw,19px); letter-spacing:-.01em; text-transform:none; font-weight:700; }
-  .fx-intro { position:absolute; left:clamp(16px,3vw,44px); top:46%; transform:translate3d(0,var(--fx-iy),0); max-width:min(320px,24vw); }
-  .fx-intro h2 { font:700 clamp(22px,2.3vw,36px)/1.05 var(--sans); letter-spacing:-.035em; margin:0 0 16px; }
-  .fx-intro p { margin:0; font-size:14px; line-height:1.5; color:var(--dim); }
-  .fx-caption { position:absolute; left:0; right:0; display:flex; flex-direction:column; align-items:center; gap:7px; text-align:center; padding:0 16px; }
-  .fx-no, .fx-note { font:600 10.5px/1.4 var(--sans); letter-spacing:.14em; text-transform:uppercase; color:var(--dim); }
-  .fx-note a { color:var(--cream); pointer-events:auto; } .fx-note b { color:var(--gold); font-weight:600; }
-  .fx-title { font:700 clamp(18px,1.7vw,26px)/1.1 var(--sans); letter-spacing:-.025em; animation:fx-roll .7s cubic-bezier(.2,.8,.2,1) both; }
-  @keyframes fx-roll { from { opacity:0; transform:translateY(60%); filter:blur(4px); } }
-  .fx-meter { position:absolute; left:50%; bottom:clamp(40px,6vh,70px); transform:translateX(-50%); display:flex; align-items:center; gap:18px; font:600 clamp(28px,3vw,44px)/1 var(--sans); letter-spacing:-.03em; font-variant-numeric:tabular-nums; color:rgba(244,234,210,.75); }
-  .fx-line { position:relative; width:clamp(70px,10vw,160px); height:1px; background:var(--line); overflow:hidden; } .fx-line i { position:absolute; inset:0; background:var(--cream); transform-origin:left; transform:scaleX(0); }
-  .fx-hint { position:absolute; left:0; right:0; bottom:clamp(14px,2.6vh,28px); margin:0; text-align:center; font:600 10px/1 var(--sans); letter-spacing:.16em; text-transform:uppercase; color:var(--dim); }
-  .fx-card { position:absolute; left:0; top:0; padding:0; border:0; cursor:pointer; overflow:hidden; background:#0b1220; will-change:transform,width,height; appearance:none; }
-  .fx-card:focus-visible { outline:1px solid var(--cream); outline-offset:6px; }
-  .fx-card__clip { position:absolute; inset:0; overflow:hidden; clip-path:inset(100% 0 0 0); transition:clip-path 1.5s cubic-bezier(.16,1,.3,1) calc(var(--d,0) * 70ms); }
-  .fx-stage.in .fx-card__clip { clip-path:inset(0); }
-  .fx-card img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .8s ease, filter .6s ease; filter:grayscale(.3) brightness(.85); user-select:none; }
-  .fx-card img.ok { opacity:1; } .fx-card:hover img, .fx-card.is-active img { filter:none; }
-  .fx-final { position:absolute; z-index:3; left:clamp(22px,4vw,64px); right:clamp(22px,4vw,64px); bottom:clamp(22px,4vw,56px); margin:0; opacity:0; pointer-events:none; font:600 11px/1.5 var(--sans); letter-spacing:.12em; text-transform:uppercase; color:var(--cream); text-shadow:0 1px 14px rgba(0,0,0,.7); } .fx-final a { color:var(--cream); }
-  .fx-stage.still * { transition:none !important; animation:none !important; }
-  @media (max-width:900px) { .fx-stage { --fx-iy:0px; } .fx-intro { left:16px; right:16px; top:84px; max-width:none; text-align:center; } .fx-intro p { display:none; } .fx-intro h2 { font-size:clamp(22px,6vw,30px); margin:0; } }
-  @media (max-width:700px) { .fx-top { grid-template-columns:1fr auto; } .fx-top__r { display:none; } .fx-meter { font-size:28px; bottom:44px; } }
-  @media (prefers-reduced-motion:reduce) { .fx-title { animation:none; } .fx-card img, .fx-card__clip { transition:none; } }
-  .store { display:inline-block; line-height:0; } .store img { height:54px; width:auto; display:block; }
-  .fgrid { display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:40px; padding-bottom:36px; border-bottom:1px solid var(--line); }
-  .fh { font-size:22px; font-weight:700; letter-spacing:-.02em; } .fh4 { font:600 12px/1 var(--sans); letter-spacing:.14em; text-transform:uppercase; color:var(--gold); margin-bottom:6px; }
-  .fgrid p { color:var(--dim); font-size:15px; margin-top:10px; max-width:36ch; } .fgrid a { color:var(--text); } .fgrid a:hover { color:var(--gold); } .fstore { margin-top:18px; }
-  footer .tag { margin-top:22px; }
-  .fab { position:fixed; z-index:60; right:max(16px, env(safe-area-inset-right)); bottom:max(16px, env(safe-area-inset-bottom)); line-height:0; transition:transform .25s ease, opacity .6s ease; animation:fab-in .8s 1.2s cubic-bezier(.2,.8,.2,1) both; }
-  .fab img { width:140px; height:auto; display:block; filter:drop-shadow(0 6px 18px rgba(0,0,0,.55)); } .fab:hover { transform:translateY(-3px); } .fab:focus-visible { outline:2px solid var(--gold); outline-offset:4px; border-radius:8px; }
-  @keyframes fab-in { from { opacity:0; transform:translateY(16px); } }
-  @media (max-width:860px) { .fgrid { grid-template-columns:1fr; gap:28px; } }
-  @media (max-width:700px) { .fab img { width:112px; } }
-  .ph figcaption { margin-top:10px; font-size:12px; color:var(--dim); } .ph figcaption a { color:inherit; }
-  .tri .phone { width:100%; margin:0; }
-  .spotstack { position:relative; }
-  .spotstack .ph img { aspect-ratio:3/2; }
-  .spotstack .phone { position:absolute; right:0; bottom:0; width:220px; margin:0; }
-  @media (max-width:860px) { .tri { grid-template-columns:1fr; } .tri .phone { width:min(100%,280px); margin-inline:auto; order:-1; } .spotstack { padding:0; } .spotstack .phone { position:relative; margin:-60px auto 0; } }
-  section { padding:90px 0; }
-  .head { margin-bottom:46px; }
-
-  /* features: one big, two small, on purpose */
-  .grid { display:grid; grid-template-columns:1.25fr 1fr; grid-template-rows:auto auto; gap:20px; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:24px; padding:30px; overflow:hidden; }
-  .card p { color:var(--dim); margin-top:10px; max-width:42ch; }
-  .card.big { grid-row:span 2; display:grid; grid-template-columns:1fr; gap:26px; align-content:space-between; }
-  .card.big .phone { width:min(100%,260px); margin:0 auto -90px; }
-  .card:not(.big) { align-self:start; }
-  .card .kicker { display:block; margin-bottom:12px; }
-
-  /* split bands */
-  .split { display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center; }
-  .split.rev .copy { order:2; }
-  .split .shot img { max-height:640px; object-fit:cover; object-position:top; border-radius:22px; border:1px solid var(--line); width:min(100%,430px); margin-inline:auto; box-shadow:0 24px 70px rgba(0,0,0,.55); }
-  .facts { list-style:none; margin-top:26px; display:grid; gap:14px; }
-  .facts li { padding-left:18px; position:relative; color:var(--dim); }
-  .facts li::before { content:""; position:absolute; left:0; top:.7em; width:8px; height:1px; background:var(--gold); }
-  .facts b { color:var(--text); font-weight:600; }
-
-
-  .watch { display:grid; grid-template-columns:auto 1fr; gap:34px; align-items:center; margin-top:20px; }
-  .watch img { width:150px; border-radius:36px; border:1px solid var(--line); }
-
-  .strip { border-block:1px solid var(--line); padding:44px 0; }
-  .strip .wrap { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:18px 40px; }
-  .strip p { font-size:20px; max-width:44ch; }
-  .strip a { color:var(--gold); }
-
-  footer { padding:60px 0 50px; }
-  footer .wrap { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:24px; }
-  footer .links { display:flex; gap:22px; color:var(--dim); font-size:15px; }
-  footer .links a { text-decoration:none; } footer .links a:hover { color:var(--text); }
-  footer .tag { width:100%; color:var(--dim); font-size:14px; }
-
-  @media (max-width:860px) {
-    .grid, .split { grid-template-columns:1fr; }
-    .card.big { grid-row:auto; }
-    .split.rev .copy { order:0; }
-    section { padding:64px 0; }
-  }
-  @media (prefers-reduced-motion:reduce) {
-    }
-</style>
+<link rel="icon" href="img/icon-new.png">
+<link rel="preload" as="image" href="img/sky-day.webp">
+<link rel="stylesheet" href="css/site.css">
+<noscript><style>.frame,.times,#globe,.tabs{display:none!important}</style></noscript>
 </head>
 <body>
+<main>
+<section id="hero" aria-label="Find the plane">
+  <div class="sc on"><img src="img/sky-day.webp" width="1920" height="1440" alt="A jet high in a clear blue sky above a bridge in Lisbon"></div>
+  <div class="sc"><img data-src="img/sky-sunset.webp" width="1920" height="1285" alt="A Boeing 737 coming in to land at sunset under a glowing contrail"></div>
+  <div class="sc"><img data-src="img/sky-moon.webp" width="1920" height="1391" alt="An airliner in silhouette crossing the full Moon"></div>
+  <div class="brand"><img src="img/icon-new.png" alt="" width="30" height="30">Overhead</div>
+  <div class="head">
+    <h1>What plane is that?</h1>
+    <p>Point your iPhone at the sky. Overhead names the plane and shows where it is going.</p>
+    <a class="store" href="https://apps.apple.com/app/id6782262384"><img src="img/app-store-badge.svg" alt="Download Overhead on the App Store" width="156" height="52"></a>
+  </div>
+  <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="tag" role="status"><b></b><span></span></div>
+  <div class="cred"></div>
+  <div class="times" role="group" aria-label="Time of day"><button aria-pressed="true">Day</button><button aria-pressed="false">Sunset</button><button aria-pressed="false">Night</button></div>
+</section>
 
-<main class="sg-root" data-state="loading">
-<section class="sg-track" id="sgTrack" aria-label="Overhead: planes and the Moon, typed in glyphs, then the name">
-  <div class="sg-stage" id="sgStage">
-    <div class="sg-bg" aria-hidden="true"><div class="sg-bg__in">
-      <div class="sg-bg__img" id="bgField"><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><i class="cl c4"></i></div><img class="sg-bg__img" id="bgWblur" src="img/bg-milkyway.jpg" alt=""><canvas class="sg-bg__img" id="bgWindow"></canvas>
+<section id="globe" aria-label="Ride Along">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <canvas id="ov" role="img" aria-label="A globe with six example flights. Choose one with the flight buttons."></canvas>
+  <div class="gh"><h2>Now take the window seat</h2><p class="lead">Ride Along puts you beside a live flight, with its own sky, Sun and ground below.</p></div>
+  <div id="card" role="status"><b></b><p></p><button>Take the window seat</button></div>
+  <div class="fl" role="group" aria-label="Example flights"></div>
+  <div class="note">Example flights. Day and night are where they are right now.</div>
+  <div id="seat" role="dialog" aria-label="Window seat on UAE448" inert>
+    <div class="pane"><img src="img/window-seat.webp" loading="lazy" width="999" height="1414" alt="View over the wing and engines of an A380 at sunset"></div>
+    <div class="cap"><b>UAE448</b><p>Dubai to Auckland, Airbus A380. Low Sun on the right, at 38,000 feet.</p></div>
+    <button>Back to the globe</button>
+  </div>
+</section>
+
+<section class="band" id="app"><div class="w tour">
+  <div><h2>The sky, on your phone</h2>
+    <div class="tabs" role="group" aria-label="App screens">
+      <button aria-pressed="true" data-s="radar" data-a="Radar showing 44 aircraft around Los Angeles"><b>Radar</b>See the planes around you on one map.</button>
+      <button aria-pressed="false" data-s="point" data-a="The camera view naming a flight from Sydney to Dubai"><b>Point at the sky</b>Get the name, the photo and the route.</button>
+      <button aria-pressed="false" data-s="ride" data-a="The window seat view on a flight to Auckland"><b>Ride Along</b>Sit by the window on a live flight.</button>
+      <button aria-pressed="false" data-s="community" data-a="The Community page with a photo of a plane beside the Moon"><b>Community</b>Share the planes you catch.</button>
     </div></div>
-    <div class="sg-lshade" aria-hidden="true"></div>
-    <div class="sg-shade" aria-hidden="true"></div>
-    <div class="sg-orbs" aria-hidden="true">
-      <div class="sg-orb sg-orb--moon" id="orbMoon"><i class="sg-orb__disc"></i><img class="sg-orb__ph" id="phMoon" src="img/photo-plane-moon.jpg" alt="" width="1920" height="1391"></div>
-      <div class="sg-orb sg-orb--sun" id="orbSun"><i class="sg-orb__disc"></i><img class="sg-orb__ph" id="phSun" src="img/photo-plane-sun.jpg" alt="" width="1079" height="1079"></div>
-    </div>
-    <div class="hp" id="hp" aria-hidden="true">
-      <img class="hp__plane" src="img/a380-cut.png" alt="" width="1596" height="694" fetchpriority="high">
-      <div class="hp__lbl"><i></i><svg viewBox="0 0 24 24" width="30" height="30" fill="#fff"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg><span><b>EMIRATES A380</b><small>DXB to LHR, example</small></span></div>
-    </div>
-    <div class="sg-grain" aria-hidden="true"></div>
+  <img class="phone" id="screen" src="img/app-radar.webp" width="644" height="1400" loading="lazy" alt="Radar showing 44 aircraft around Los Angeles">
+</div></section>
 
-    <header class="sg-top">
-      <a class="sg-brand" href="#top"><img src="img/icon.png" alt="" width="24" height="24"><span>Overhead</span></a>
-      <span class="sg-top__c">Best <em>plane spotting</em> app</span>
-      <span class="sg-top__r"><a class="sg-get" href="https://apps.apple.com/app/id6782262384">Get the app</a></span>
-    </header>
+<section class="band"><div class="w"><h2>The same sky on every screen</h2><p class="lead wide">iPhone, iPad, Apple Watch, Mac, Apple TV and Vision Pro.</p>
+  <div class="dev">
+    <figure class="d1"><img src="img/dev-vision.webp" width="1800" height="1013" loading="lazy" alt="Flying beside an A380 on Vision Pro"><figcaption>Vision Pro</figcaption></figure>
+    <figure class="d2"><img src="img/dev-watch.webp" width="410" height="502" loading="lazy" alt="A flight from Dubai to Los Angeles on Apple Watch"><figcaption>Apple Watch</figcaption></figure>
+    <figure class="d3"><img src="img/dev-mac.webp" width="1500" height="938" loading="lazy" alt="The live map and plane details on Mac"><figcaption>Mac</figcaption></figure>
+    <figure class="d4"><img src="img/dev-tv.webp" width="1300" height="731" loading="lazy" alt="The radar and nearest plane on Apple TV"><figcaption>Apple TV</figcaption></figure>
+  </div></div></section>
 
-    <h1 class="sg-head"><span class="ln"><span class="li">What comes to your mind</span></span> <span class="ln"><span class="li"><em>when you see a plane?</em></span></span></h1>
-    <div class="sg-sub"><p class="sg-sub__in" id="sgAside">Spot a plane, point your phone at it, and Overhead labels it in the sky. Tap for the full details.</p></div>
-
-    <ul class="sg-qs" id="sgQs" aria-label="Example: what Overhead tells you about an Emirates A380 you tap">
-      <li class="eg"><span class="q">Example · tap an Emirates A380 overhead</span></li>
-      <li><span class="q">Which plane is it?</span><span class="a">Emirates, Airbus A380-800</span></li>
-      <li><span class="q">What make?</span><span class="a">The world's biggest passenger jet</span></li>
-      <li><span class="q">Where from?</span><span class="a">Dubai (DXB)</span></li>
-      <li><span class="q">Where to?</span><span class="a">London Heathrow (LHR)</span></li>
-      <li><span class="q">How fast?</span><span class="a">Cruises near Mach 0.85</span></li>
-    </ul>
-    <p class="sg-ch sg-ch--1"><span class="sg-ch__in">I — Know which plane it is</span></p>
-    <h2 class="sg-xh" id="chMoon"><small>Get notified</small>Know before a plane crosses the <em>Moon.</em></h2>
-    <h2 class="sg-xh" id="chSun"><small>Get notified</small>Know before a plane crosses the <em>Sun.</em></h2>
-    <p class="sg-ch sg-ch--2" aria-hidden="true">II — Know before a plane crosses the Moon or the Sun</p>
-
-    <p class="sg-credit sg-credit--hero" id="crHero">An Emirates A380 on approach, cut out and animated. Photo: Tim Felce, <a href="https://commons.wikimedia.org/wiki/File:A380_-_Richmond_Park_(6786827684).jpg">CC BY-SA 2.0</a></p>
-    <p class="sg-credit sg-credit--moon" id="crMoon">A plane crossing the Moon. Photo: Anthony's astro, <a href="https://commons.wikimedia.org/wiki/File:Moon_plane.jpg">CC BY-SA 4.0</a></p>
-    <p class="sg-credit sg-credit--sun" id="crSun">A plane crossing the Sun. Photo: Astroclubkosova, <a href="https://commons.wikimedia.org/wiki/File:Solar_transit_with_airplane_and_sunspots_%E2%80%93_Prishtina_Observatory.jpg">CC BY-SA 4.0</a></p>
-
-    <div class="sg-dock"><div class="sg-dock__in">
-<button type="button" id="sgNext">Next ↓</button>
-    </div></div>
-    <div class="sg-loader" role="status">Typing…</div>
-  </div>
-</section>
-<noscript><style>.sg-track{height:auto}.sg-stage{position:relative;min-height:100svh}.sg-ch,.sg-dock{display:none}</style></noscript>
-
-<section id="labeled">
-  <div class="wrap">
-    <p class="biglead">Point your phone at any light in the sky. Overhead tells you whether it's a planet, a satellite or a flight, placed exactly where it really is.</p>
-    <div class="duo">
-    <figure><div class="phone"><img src="img/ar-view.jpg" alt="Overhead's camera view: a Delta Boeing 757 on approach over palm trees, labeled DAL392, 0.1 nautical miles, 200 feet, 129 knots, with a card showing Boeing 757-200, N717TW, Washington DC to Los Angeles" width="600" height="1300" loading="lazy"></div><figcaption>Point your phone at a plane. It is labeled in the sky, with its route on the card.</figcaption></figure>
-    <figure><div class="phone"><img src="img/plane-detail.jpg" alt="Overhead's plane card for AAL102: American Airlines, Boeing 787-8, a photo of the aircraft, and the route from Honolulu to Dallas-Fort Worth" width="1100" height="2390" loading="lazy"></div><figcaption>Tap it for the airframe photo, the route and the distance still to go.</figcaption></figure>
-    </div>
-    <div class="cta"><a class="store" href="https://apps.apple.com/app/id6782262384" aria-label="Download Overhead on the App Store"><img src="img/app-store-badge.svg" alt="Download on the App Store" width="150" height="50"></a></div>
-  </div>
-</section>
-
-<section class="photo" style="--ph:url(img/bg-milkyway.jpg)" id="transits">
-  <div class="wrap">
-    <div class="head">
-      <span class="kicker">Get notified</span>
-      <h2 style="margin-top:12px;max-width:18ch">Know before a plane crosses the Moon or the Sun.</h2>
-      <p class="lead">Overhead works out, from exactly where you stand, when a plane will cross the face of the Moon or the Sun. It warns you, counts you down, and hands you the shutter.</p>
-    </div>
-    <div class="tri">
-      <figure class="ph"><img src="img/photo-plane-moon.jpg" alt="An airliner in silhouette crossing the face of the full Moon" width="1920" height="1391" loading="lazy"><figcaption>A plane crossing the Moon. Photo: Anthony's astro, <a href="https://commons.wikimedia.org/wiki/File:Moon_plane.jpg">CC BY-SA 4.0</a></figcaption></figure>
-      <div class="phone"><img src="img/events.jpg" alt="Overhead's alert banner reading 'OMS838 crosses the Moon, look SE, 42 degrees up' with a 2:12 countdown" width="1100" height="2390" loading="lazy"></div>
-      <figure class="ph"><img src="img/photo-plane-sun.jpg" alt="An airliner with a contrail crossing the face of the Sun, with sunspots visible" width="1079" height="1079" loading="lazy"><figcaption>A plane crossing the Sun. Photo: Astroclubkosova, <a href="https://commons.wikimedia.org/wiki/File:Solar_transit_with_airplane_and_sunspots_%E2%80%93_Prishtina_Observatory.jpg">CC BY-SA 4.0</a></figcaption></figure>
-    </div>
-    <div class="split notif" style="margin-top:90px">
-      <div class="shot"><div class="phone"><img src="img/notifications.jpg" alt="Overhead's Notifications screen: Transit alarm on, alert lead 2 minutes, separate switches for Moon crossings and Sun crossings, then days-ahead alerts for ISS passes, meteor showers, tonight's sky and clear skies" width="1206" height="2622" loading="lazy"></div></div>
-      <div class="copy">
-        <span class="kicker">Notifications</span>
-        <h3 class="h3">You choose what wakes the phone.</h3>
-        <p class="lead">Moon and Sun crossings each have their own switch, so you only hear about the one you want to photograph.</p>
-        <ul class="facts">
-          <li><b>Transit alarm.</b> Two minutes before a plane crosses the Sun or the Moon.</li>
-          <li><b>Alert lead.</b> Pick how early it fires. The longest lead goes off the instant a transit is found.</li>
-          <li><b>Honest timing.</b> Aircraft transits can only be predicted about three minutes ahead, and only while Overhead is open. The alarm still covers the moment your phone is locked while you set up.</li>
-          <li><b>Days ahead, if you want them.</b> ISS passes ten minutes before they rise, meteor shower peaks an hour before, a quiet note as the first stars come out, and a clear-sky alert.</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="fx-track" id="hobby" aria-label="Plane spotters have always chased the great shots">
-  <div class="fx-stage" id="fxStage">
-    <div class="fx-strip" id="fxStrip"></div>
-    <div class="fx-chrome" id="fxChrome">
-      <header class="fx-top"><span>The hobby</span><span class="fx-logo">Plane spotting</span><span class="fx-top__r">Ten shots · Open licences</span></header>
-      <div class="fx-intro" id="fxIntro">
-        <h2>Plane spotters have always chased the great shots.</h2>
-        <p>A jet over a bridge, a landing metres above the beach, a silhouette on a partly eclipsed Sun. Overhead tells you where and when to point your camera.</p>
-      </div>
-      <div class="fx-caption" id="fxCaption" aria-live="polite"><span class="fx-no"></span><span class="fx-title"></span><span class="fx-note"></span></div>
-      <div class="fx-meter" aria-hidden="true"><span id="fxNow">01</span><span class="fx-line"><i id="fxFill"></i></span><span>10</span></div>
-      <p class="fx-hint">Scroll to explore · ← → to step</p>
-    </div>
-    <p class="fx-final" id="fxFinal">A plane crossing the Moon. Photo: Anthony's astro, <a href="https://commons.wikimedia.org/wiki/File:Moon_plane.jpg">CC BY-SA 4.0</a></p>
-  </div>
-</section>
-
-<section id="spotting">
-  <div class="wrap split">
-    <div class="copy">
-      <span class="kicker">Plane spotting</span>
-      <h2 style="margin-top:12px">Know which plane it is.</h2>
-      <p class="lead">See a plane and tap it. Overhead shows the airline, the aircraft type, where it came from and where it is going, and the photo of the exact airframe.</p>
-      <ul class="facts">
-        <li><b>From and to</b> on the same card, with honest data: when a flight is visibly landing somewhere other than its filed route, Overhead says so.</li>
-        <li><b>Follow one flight</b> with a find-it arrow, in the Dynamic Island and on your Lock Screen.</li>
-        <li><b>Sky sounds</b>: every nearby plane becomes a 3D engine hum. Point at the sound.</li>
-      </ul>
-    </div>
-    <div class="spotstack">
-      <figure class="ph wide"><img src="img/photo-plane-spotting.jpg" alt="A jet flying toward the camera against an orange and grey sunset sky, with a straight contrail beside it" width="1920" height="1285" loading="lazy"><figcaption>Plane spotting at dusk. Photo: Bill Abbott, <a href="https://commons.wikimedia.org/wiki/File:Boeing_737,_Cleared_for_Saturn_II_-_a_bit_below_the_trail..._(7256185828).jpg">CC BY-SA 2.0</a></figcaption></figure>
-    </div>
-  </div>
-</section>
-
-<section>
-  <div class="wrap split">
-    <div class="copy">
-      <span class="kicker">Tonight</span>
-      <h2 style="margin-top:12px">Know before you step outside.</h2>
-      <p class="lead">The radar shows every aircraft near you. The forecast scores each dark hour for cloud, darkness and moonlight, then tells you the best window to look up.</p>
-      <ul class="facts">
-        <li><b>Radar range</b> from 10 to 80 nautical miles, shared across the app.</li>
-        <li><b>Clear-sky score</b> for tonight, still readable offline from the last forecast.</li>
-        <li><b>ISS rise times</b> and the Moon's phase on the same screen.</li>
-      </ul>
-    </div>
-    <div class="shot"><img src="img/home.jpg" alt="Home screen: 60 aircraft overhead on a radar, ISS rises in 197 minutes, and tonight's sky forecast scored 70" width="720" height="1568" loading="lazy"></div>
-  </div>
-</section>
-
-<section class="photo" style="--ph:url(img/bg-moonglow.jpg)">
-  <div class="wrap split rev">
-    <div class="copy">
-      <span class="kicker">Spotter rank</span>
-      <h2 style="margin-top:12px">Medals struck in metal.</h2>
-      <p class="lead">Spot ten flights and you are a Spotter. Keep going through Sky Watcher, Sky Tracker and Plane Chaser. Rare aircraft earn their own medals.</p>
-      <div class="watch">
-        <img src="img/watch.jpg" alt="Overhead on Apple Watch Ultra" width="150" height="150" loading="lazy">
-        <p style="color:var(--dim)">On your wrist: your next ISS pass, and what's up tonight.</p>
-      </div>
-    </div>
-    <div class="shot"><img src="img/medals.jpg" alt="Tiers and medals screen with a silver 200-flights medal and a Navigator rank" width="720" height="1565" loading="lazy"></div>
-  </div>
-</section>
-
-<div class="strip">
-  <div class="wrap">
-    <p>No account. No ads. Anonymous usage statistics you can switch off. Your location goes only to public flight services to fetch the sky around you.</p>
-    <a href="privacy.html">Read the privacy policy</a>
-  </div>
-</div>
+<section class="band" id="moon"><img src="img/sky-moon.webp" width="1920" height="1391" loading="lazy" alt="An airliner crossing the full Moon"><div class="w"><div class="txt">
+  <h2>Catch one crossing the Moon</h2><p class="lead">Overhead works out the crossing from where you stand and counts you down.</p>
+  <a class="store" href="https://apps.apple.com/app/id6782262384"><img src="img/app-store-badge.svg" alt="Download Overhead on the App Store" width="156" height="52"></a>
+</div></div></section>
 </main>
-
-<footer id="contact">
-  <div class="wrap">
-    <div class="fgrid">
-      <div>
-        <h3 class="fh">Overhead</h3>
-        <p>The AR plane and star map. Point your phone at the sky and see what is up there.</p>
-        <div class="fstore"><a class="store" href="https://apps.apple.com/app/id6782262384" aria-label="Download Overhead on the App Store"><img src="img/app-store-badge.svg" alt="Download on the App Store" width="150" height="50"></a></div>
-      </div>
-      <div>
-        <h4 class="fh4">Contact us</h4>
-        <p>Questions, bugs or ideas? We read every message.</p>
-        <p><a class="mail" href="mailto:hemalmodi3@gmail.com?subject=Overhead">hemalmodi3@gmail.com</a></p>
-      </div>
-      <div>
-        <h4 class="fh4">Legal</h4>
-        <p><a href="privacy.html">Privacy policy</a></p>
-        <p><a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Terms of use (Apple's standard licence agreement)</a></p>
-      </div>
-    </div>
-    <p class="tag">Made for people who look up. © 2026 Overhead.</p>
-    <p class="tag" style="font-size:12px;opacity:.8">Sky backdrops: NASA (public domain), ISS crew photographs. Plane photographs are from Wikimedia Commons, each credited with its author and licence next to the image (CC BY, CC BY-SA or public domain). NASA does not endorse this site or the app. App Store is a service mark of Apple Inc.</p>
-  </div>
-</footer>
-
-<a class="fab" href="https://apps.apple.com/app/id6782262384" aria-label="Download Overhead on the App Store"><img src="img/app-store-badge.svg" alt="Download on the App Store" width="140" height="47"></a>
-
+<footer><div class="w">
+  <a href="mailto:hemalmodi3@gmail.com?subject=Overhead">Contact us</a><a href="https://hemal08ce094.github.io/presskit/overhead/">Press kit</a><a href="privacy.html">Privacy policy</a><a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Terms of use</a>
+  <p>Photos from Wikimedia Commons: day by <a href="https://commons.wikimedia.org/wiki/File:25_de_Abril_Bridge_with_Passing_Airplane_and_Street_Art_%E2%80%93_Alc%C3%A2ntara,_Lisbon_(54708573909).jpg">Dale Cruse</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), sunset by <a href="https://commons.wikimedia.org/wiki/File:Boeing_737,_Cleared_for_Saturn_II_-_a_bit_below_the_trail..._(7256185828).jpg">Bill Abbott</a>, mirrored (<a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>), Moon by <a href="https://commons.wikimedia.org/wiki/File:Moon_plane.jpg">Anthony’s astro</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). Earth images: NASA, which does not endorse this site or the app. App Store is a service mark of Apple Inc. © 2026 Overhead.</p>
+</div></footer>
 <script type="module" src="js/hero.js"></script>
-<script type="module" src="js/gallery.js"></script>
+<script type="module" src="js/globe.js"></script>
+<script type="module" src="js/tour.js"></script>
 </body>
 </html>
